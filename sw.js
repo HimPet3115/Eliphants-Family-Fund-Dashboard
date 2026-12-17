@@ -3,7 +3,10 @@
 // - data.json is always fetched fresh first; if the network fails, the last copy is shown
 //   and the page labels it as cached.
 // Bump VERSION whenever index.html, the icons or this file change, so phones pick up the new copy.
-const VERSION = 'v4';
+const VERSION = 'v5';
+
+// Pop-up reminders (OneSignal). Wrapped so the app still works offline if the CDN can't be reached.
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* push unavailable */ }
 const SHELL_CACHE = `fund-shell-${VERSION}`;
 const DATA_CACHE = 'fund-data';
 const FONT_CACHE = 'fund-fonts';

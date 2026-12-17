@@ -313,11 +313,20 @@
   .year-opt .y { font-size: 18px; font-weight: 800; }
   .year-opt .s { font-size: 13px; font-weight: 600; color: var(--subtle); }
 
-  .animal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 6px; max-height: 46vh; overflow-y: auto; padding: 2px; }
-  .animal-grid button { aspect-ratio: 1; border-radius: 50%; font-size: 26px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+  .animal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 6px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+  .animal-grid button { aspect-ratio: 1; border-radius: 50%; background: var(--surface); padding: 3px; overflow: hidden; box-shadow: var(--shadow); display: grid; place-items: center; }
   .animal-grid button.on { box-shadow: 0 0 0 2.5px var(--violet); }
+  .avatar svg, .animal-grid svg { width: 100%; height: 100%; display: block; }
+  .avatar { padding: 1px; }
   .avatar.editable { position: relative; cursor: pointer; }
   .avatar.editable::after { content: '✎'; position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 10px; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+
+  .nudge { padding: 14px; display: flex; align-items: center; gap: 12px; }
+  .nudge .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; background: var(--amber-soft); }
+  .nudge .t { font-size: 14px; font-weight: 700; }
+  .nudge .s { font-size: 12px; font-weight: 500; color: var(--subtle); margin-top: 2px; line-height: 1.4; }
+  .nudge .btn { flex: 0 0 auto; padding: 9px 14px; font-size: 13px; }
+  .nudge.due { border-color: var(--amber); }
 
   /* TOAST */
   .toast { position: fixed; left: 50%; bottom: calc(86px + var(--safe-bottom)); transform: translate(-50%, 20px); background: var(--toast-bg); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.45; padding: 12px 16px; border-radius: 18px; width: calc(100% - 40px); max-width: 440px; z-index: 300; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: 0 10px 30px rgba(30,27,57,.25); }
@@ -381,6 +390,8 @@
     </div>
   </div>
 
+  <div class="section" id="due-wrap" hidden></div>
+  <div class="section" id="push-wrap" hidden></div>
   <div class="section" id="me-wrap"></div>
 
   <div class="section">
@@ -514,20 +525,85 @@ const CONFIG = {
   DATA_URL: './data.json',
   MONTHLY: 300,        // Ksh per member per month
   FIRST_YEAR: 2026,
-  SYNC_NOTE: 'Airtable syncs at 8 AM, 2 PM and 8 PM (Nairobi).'
+  SYNC_NOTE: 'Airtable syncs at 8 AM, 2 PM and 8 PM (Nairobi).',
+  // Pop-up reminders: paste the App ID from onesignal.com (Settings → Keys & IDs). Leave '' to turn them off.
+  ONESIGNAL_APP_ID: ''
 };
-const LS = { ME: 'ff.me', MY_ANIMAL: 'ff.myAnimal', INSTALL_DISMISSED: 'ff.installDismissed', THEME: 'ff.theme' };
+const LS = { ME: 'ff.me', MY_ANIMAL: 'ff.myElephant', INSTALL_DISMISSED: 'ff.installDismissed', THEME: 'ff.theme', PUSH_DISMISSED: 'ff.pushDismissed' };
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-// Animal avatars: each member gets their own animal, kept the same over time.
-const ANIMALS = ['🦁','🦒','🦓','🦏','🦛','🐆','🦩','🦜','🦉','🦊','🐼','🐨','🐯','🐰','🐻','🐧','🐢','🐬','🦋','🦚','🐪','🦦','🦔','🐒','🐱','🐶','🐸','🐳','🦌','🐞','🐝','🦥','🐿️','🦘','🐑','🐴'];
-// Names that can be typed in Airtable's Avatar column instead of an emoji
-const ANIMAL_NAMES = { lion:'🦁', giraffe:'🦒', zebra:'🦓', rhino:'🦏', hippo:'🦛', leopard:'🐆', cheetah:'🐆', flamingo:'🦩', parrot:'🦜', owl:'🦉', fox:'🦊', panda:'🐼', koala:'🐨', tiger:'🐯', rabbit:'🐰', bunny:'🐰', bear:'🐻', penguin:'🐧', turtle:'🐢', tortoise:'🐢', dolphin:'🐬', butterfly:'🦋', peacock:'🦚', camel:'🐪', otter:'🦦', hedgehog:'🦔', monkey:'🐒', cat:'🐱', dog:'🐶', frog:'🐸', whale:'🐳', deer:'🦌', ladybird:'🐞', ladybug:'🐞', bee:'🐝', sloth:'🦥', squirrel:'🐿️', kangaroo:'🦘', sheep:'🐑', horse:'🐴', elephant:'🐘', unicorn:'🦄', chick:'🐥', eagle:'🦅', swan:'🦢', crocodile:'🐊', gorilla:'🦍', buffalo:'🐃', cow:'🐮', pig:'🐷', mouse:'🐭', octopus:'🐙', fish:'🐠', shark:'🦈' };
-const PICKER = ['🦁','🦒','🦓','🦏','🦛','🐆','🐘','🦍','🐒','🐃','🦩','🦜','🦉','🦅','🦢','🦚','🐥','🐧','🦊','🐼','🐨','🐯','🐰','🐻','🐱','🐶','🦌','🐴','🦄','🐑','🐮','🐷','🐭','🐿️','🦔','🦦','🦥','🦘','🐪','🐢','🐊','🐸','🐬','🐳','🦈','🐠','🐙','🦋','🐞','🐝'];
+// ── Elephant avatars: 15 faces × 4 colours = 60 ──
+const ELE_COLOURS = [
+  { name: 'Grey',     skin: '#AFC0DD', dark: '#8EA2C6', ear: '#F6B9C9' },
+  { name: 'Lilac',    skin: '#C7B6F2', dark: '#A792E6', ear: '#F8C3DA' },
+  { name: 'Rose',     skin: '#F3B7CF', dark: '#E293B5', ear: '#FFE0EA' },
+  { name: 'Sky',      skin: '#A8D2F5', dark: '#82B8E6', ear: '#FFD0DC' }
+];
+const ELE_FACES = ['Happy','Wink','Laughing','Sunglasses','Heart eyes','Star eyes','Party hat','Crown','Bow','Glasses','Headphones','Sleepy','Cap','Surprised','Cheeky'];
+const ELE_COUNT = ELE_FACES.length * ELE_COLOURS.length;
+function eleName(i) { i = ((i % ELE_COUNT) + ELE_COUNT) % ELE_COUNT; return `${ELE_COLOURS[Math.floor(i / ELE_FACES.length)].name} · ${ELE_FACES[i % ELE_FACES.length]}`; }
+function elephantSVG(i) {
+  i = ((i % ELE_COUNT) + ELE_COUNT) % ELE_COUNT;
+  const c = ELE_COLOURS[Math.floor(i / ELE_FACES.length)], face = ELE_FACES[i % ELE_FACES.length];
+  const ink = '#2E3A59';
+  const eyeArc = (x, y) => `<path d="M${x-6} ${y+1}q6-7 12 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${ink}"/><circle cx="${x+1.2}" cy="${y-1.3}" r="1.1" fill="#fff"/>`;
+  const heart = (x, y) => `<path d="M${x} ${y+4.5}c-4-3-6.5-5-6.5-7.6 0-2 1.6-3.4 3.4-3.4 1.4 0 2.5.8 3.1 2 .6-1.2 1.7-2 3.1-2 1.8 0 3.4 1.4 3.4 3.4 0 2.6-2.5 4.6-6.5 7.6z" fill="#F0567A"/>`;
+  const star = (x, y) => `<path d="M${x} ${y-6}l1.8 3.9 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z" fill="#F5B42A"/>`;
+  // Mouths sit just right of the trunk, so the trunk stays the centre of the face
+  const smile = `<path d="M58 63q4 3.5 8 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>`;
+  let eyes = eyeArc(38, 46) + eyeArc(62, 46), extra = '', top = '', mouth = '';
+  switch (face) {
+    case 'Wink': eyes = dot(38, 46) + eyeArc(62, 46); mouth = smile; break;
+    case 'Laughing':
+      eyes = `<path d="M32 44l6 3-6 3M68 44l-6 3 6 3" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      mouth = `<path d="M57 61q6 9 12 0z" fill="#7A2E45"/><path d="M59.5 64.5q3.5 2 7 0" stroke="#F58FA8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; break;
+    case 'Sunglasses':
+      eyes = `<path d="M26 41h48" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M28 41h18q0 11-9 11t-9-11z" fill="${ink}"/><path d="M54 41h18q0 11-9 11t-9-11z" fill="${ink}"/><path d="M31 43.5l5 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><path d="M57 43.5l5 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`;
+      mouth = `<path d="M58 64q5 2 9-2" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>`; break;
+    case 'Heart eyes': eyes = heart(38, 46) + heart(62, 46); mouth = smile; break;
+    case 'Star eyes': eyes = star(38, 46) + star(62, 46); mouth = smile; break;
+    case 'Party hat':
+      top = `<path d="M50 6l11 22H39z" fill="#9D84FF"/><path d="M44 18l12 4M41.5 23.5l17 5" stroke="#FFD35C" stroke-width="2.4"/><circle cx="50" cy="6" r="3.6" fill="#F07AB8"/>`; break;
+    case 'Crown':
+      top = `<path d="M36 27l-1-13 8 7 7-10 7 10 8-7-1 13z" fill="#F5B42A" stroke="#D9921A" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="21" r="2" fill="#F0567A"/>`; break;
+    case 'Bow':
+      top = `<path d="M64 22l-10-7v14zM64 22l10-7v14z" fill="#F07AB8"/><circle cx="64" cy="22" r="3.4" fill="#D9509A"/>`; mouth = smile; break;
+    case 'Glasses':
+      eyes = dot(38, 46) + dot(62, 46) + `<circle cx="38" cy="46" r="8.5" fill="none" stroke="${ink}" stroke-width="2.4"/><circle cx="62" cy="46" r="8.5" fill="none" stroke="${ink}" stroke-width="2.4"/><path d="M46.5 46h7" stroke="${ink}" stroke-width="2.4"/>`;
+      mouth = smile; break;
+    case 'Headphones':
+      top = `<path d="M24 46q0-30 26-30t26 30" stroke="${ink}" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="17" y="40" width="11" height="17" rx="5" fill="#7C5CFC"/><rect x="72" y="40" width="11" height="17" rx="5" fill="#7C5CFC"/>`;
+      extra = `<path d="M80 26l3-1v7" stroke="${ink}" stroke-width="1.8" fill="none"/><circle cx="81" cy="32" r="1.8" fill="${ink}"/>`; break;
+    case 'Sleepy':
+      eyes = `<path d="M32 47q6 4 12 0M56 47q6 4 12 0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      extra = `<text x="70" y="24" font-family="Arial, sans-serif" font-weight="700" font-size="11" fill="${c.dark}">z</text><text x="78" y="15" font-family="Arial, sans-serif" font-weight="700" font-size="8" fill="${c.dark}">z</text>`; break;
+    case 'Cap':
+      top = `<path d="M27 30q23-22 46 0z" fill="#5AA9F7"/><path d="M60 29q14-2 22 4-12 1-22-1z" fill="#3D8BE0"/><circle cx="50" cy="15" r="2.4" fill="#3D8BE0"/>`;
+      eyes = dot(38, 46) + dot(62, 46); mouth = smile; break;
+    case 'Surprised':
+      eyes = dot(38, 45) + dot(62, 45) + `<path d="M32 36q6-4 11 0M57 36q5-4 11 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      mouth = `<ellipse cx="62" cy="64" rx="3.4" ry="4.2" fill="#7A2E45"/>`; break;
+    case 'Cheeky':
+      eyes = eyeArc(38, 46) + dot(62, 46);
+      mouth = `<path d="M57 62q5.5 4 11 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M60 63.5q0 6 3.5 6t3.5-6z" fill="#F07A96"/>`; break;
+    default: mouth = '';
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="22" cy="50" rx="19" ry="21" fill="${c.skin}"/><ellipse cx="78" cy="50" rx="19" ry="21" fill="${c.skin}"/>
+    <ellipse cx="24" cy="51" rx="12" ry="14" fill="${c.ear}"/><ellipse cx="76" cy="51" rx="12" ry="14" fill="${c.ear}"/>
+    <ellipse cx="50" cy="52" rx="27" ry="25" fill="${c.skin}"/>
+    <path d="M43 54c-2 14 0 26 8 30 7 3 14-1 14-7 0-4-5-5-6-1-1 2-4 2-5-1-1-6 2-13 3-21z" fill="${c.skin}"/>
+    <path d="M44.5 64q4.5 1.5 8.5 0M45.5 71q4.5 1.5 8 0" stroke="${c.dark}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="33" cy="57" rx="5.5" ry="3.4" fill="#FF8FA3" opacity=".6"/><ellipse cx="67" cy="57" rx="5.5" ry="3.4" fill="#FF8FA3" opacity=".6"/>
+    ${eyes}${mouth}${top}${extra}
+  </svg>`;
+}
+
 const AV = ['av0','av1','av2','av3','av4','av5','av6','av7'];
 const $ = id => document.getElementById(id);
 
-let _members = [], _contributions = [], _memberMap = {}, _animal = {}, _generatedAt = null, _fromCache = false;
+let _members = [], _contributions = [], _memberMap = {}, _ele = {}, _generatedAt = null, _fromCache = false;
 let _year = new Date().getFullYear(), _stats = {}, _payFilter = 'all', _query = '';
 
 // ── Helpers ──
@@ -543,39 +619,45 @@ function monthKey(d) { return d ? new Date(d).toLocaleDateString('en-GB', { mont
 function hash(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
 function avClass(id) { return AV[hash(id) % AV.length]; }
 function avatar(id, editable) {
-  return `<div class="avatar ${avClass(id)} ${editable ? 'editable' : ''}" ${editable ? `data-pick="${id}" role="button" aria-label="Change my animal"` : 'aria-hidden="true"'}>${_animal[id] || '🐘'}</div>`;
+  return `<div class="avatar ${avClass(id)} ${editable ? 'editable' : ''}" ${editable ? `data-pick="${id}" role="button" aria-label="Change my elephant"` : 'aria-hidden="true"'}>${elephantSVG(_ele[id] || 0)}</div>`;
 }
-function chosenAnimal(m) {
-  // 1) set for everyone in Airtable's Avatar column, 2) picked on this phone, 3) automatic
-  const a = (m.fields.Avatar || '').toString().trim();
-  if (a) return ANIMAL_NAMES[a.toLowerCase()] || a;
-  return null;
+function chosenElephant(m) {
+  // Airtable "Avatar" column: a number 1–60, or a style such as "sunglasses" or "lilac crown"
+  const a = (m.fields.Avatar || '').toString().trim().toLowerCase();
+  if (!a) return null;
+  if (/^\d+$/.test(a)) { const n = Number(a); return n >= 1 && n <= ELE_COUNT ? n - 1 : null; }
+  let faceOnly = null;
+  for (let i = 0; i < ELE_COUNT; i++) {
+    const [col, face] = eleName(i).toLowerCase().split(' · ');
+    if (a === `${col} ${face}`) return i;
+    if (a === face && faceOnly === null) faceOnly = i;
+  }
+  return faceOnly;
 }
 function assignAnimals() {
-  // Chosen animals first; everyone else gets an automatic one. Oldest members pick first,
-  // so adding a new member never changes anyone else's animal.
-  _animal = {};
+  // Chosen elephants first; everyone else gets an automatic one. Oldest members pick first,
+  // so adding a new member never changes anyone else's elephant.
+  _ele = {};
   const taken = new Set();
-  _members.forEach(m => { const a = chosenAnimal(m); if (a) _animal[m.id] = a; });
-  Object.values(_animal).forEach(a => { const i = ANIMALS.indexOf(a); if (i >= 0) taken.add(i); });
+  _members.forEach(m => { const e = chosenElephant(m); if (e != null) { _ele[m.id] = e; taken.add(e); } });
   [..._members].sort((a,b) => (a.createdTime||'').localeCompare(b.createdTime||'') || a.id.localeCompare(b.id)).forEach(m => {
-    if (_animal[m.id]) return;
-    let i = hash(m.id) % ANIMALS.length, tries = 0;
-    while (taken.has(i) && tries < ANIMALS.length) { i = (i + 1) % ANIMALS.length; tries++; }
-    taken.add(i); _animal[m.id] = ANIMALS[i];
+    if (_ele[m.id] != null) return;
+    let i = hash(m.id) % ELE_COUNT, tries = 0;
+    while (taken.has(i) && tries < ELE_COUNT) { i = (i + 1) % ELE_COUNT; tries++; }
+    taken.add(i); _ele[m.id] = i;
   });
-  // A pick made on this phone only changes this person's own animal, never anyone else's
+  // A pick made on this phone only changes this person's own elephant, never anyone else's
   const me = getMeRaw(), mine = localStorage.getItem(LS.MY_ANIMAL);
-  if (me && mine && _animal[me] && !chosenAnimal(_members.find(m => m.id === me))) _animal[me] = mine;
+  if (me && mine !== null && _ele[me] != null && chosenElephant(_members.find(m => m.id === me)) == null) _ele[me] = Number(mine) % ELE_COUNT;
 }
 function openAnimalPicker(id) {
   const m = _members.find(x => x.id === id); if (!m) return;
   const locked = !!(m.fields.Avatar || '').toString().trim();
   const body = locked
-    ? `<div class="info">Your animal is set in the fund records, so everyone sees it. Ask the fund admin to change it.</div>`
-    : `<div class="animal-grid">${PICKER.map(a => `<button class="${_animal[id] === a ? 'on' : ''}" data-animal="${a}" aria-label="${a}">${a}</button>`).join('')}</div>
+    ? `<div class="info">Your elephant is set in the fund records, so everyone sees it. Ask the fund admin to change it.</div>`
+    : `<div class="animal-grid">${Array.from({ length: ELE_COUNT }, (_, i) => `<button class="${_ele[id] === i ? 'on' : ''}" data-animal="${i}" aria-label="${eleName(i)}" title="${eleName(i)}">${elephantSVG(i)}</button>`).join('')}</div>
        <div class="hint" style="margin-top:10px">Saved on this phone. To show it on everyone’s phone, ask the fund admin to add it to the records.</div>`;
-  openSheet('Choose your animal', 'Pick the one that feels most like you.', body, locked ? 'Close' : 'Done');
+  openSheet('Choose your elephant', 'Every member of the herd gets their own look.', body, locked ? 'Close' : 'Done');
 }
 function relTime(ts) {
   const mins = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
@@ -644,8 +726,9 @@ function togglePin(id) {
   const was = getMe() === id;
   if (was) { localStorage.removeItem(LS.ME); localStorage.removeItem(LS.MY_ANIMAL); } else { if (getMeRaw() !== id) localStorage.removeItem(LS.MY_ANIMAL); localStorage.setItem(LS.ME, id); }
   renderAll();
+  tagMe();
   const name = esc(_memberMap[id] || 'this member');
-  toast(was ? `Unpinned ${name}.` : `Hi ${name.split(' ')[0]} ${_animal[id] || ''} Your status now shows first on Home.`);
+  toast(was ? `Unpinned ${name}.` : `Hi ${name.split(' ')[0]}! Your status now shows first on Home.`);
 }
 
 // ── Toast ──
@@ -764,9 +847,88 @@ function renderDashboard() {
       </button>`;
   }
 
+  renderReminders(due);
+
   const recent = [...pays].sort(byDateDesc).slice(0, 4);
   $('recent-list').innerHTML = recent.length ? recent.map(c => payRow(c, true)).join('')
     : `<div class="card empty">No payments in ${_year} yet.</div>`;
+}
+
+// ── Reminders (28th of each month) ──
+const REMIND_DAY = 28;
+function renderReminders(due) {
+  const now = new Date(), wrap = $('due-wrap');
+  const inWindow = now.getFullYear() === _year && now.getDate() >= REMIND_DAY;
+  const meId = getMe();
+  let html = '';
+  if (inWindow && meId) {
+    const behind = Math.max(due - _stats[meId].months, 0);
+    if (behind) html = `<div class="card nudge due"><div class="ico">⏰</div><div style="flex:1;min-width:0"><div class="t">Reminder: ${MONTHS[now.getMonth()]} contribution</div><div class="s">${fmt(behind * CONFIG.MONTHLY)} due to be all caught up (${behind} month${behind > 1 ? 's' : ''}).</div></div></div>`;
+  } else if (inWindow) {
+    html = `<div class="card nudge due"><div class="ico">⏰</div><div style="flex:1;min-width:0"><div class="t">Reminder: ${MONTHS[now.getMonth()]} contribution</div><div class="s">${fmt(CONFIG.MONTHLY)} per member is due by the end of the month.</div></div></div>`;
+  }
+  wrap.innerHTML = html; wrap.hidden = !html;
+}
+
+// ── Pop-up reminders (OneSignal web push) ──
+let _OS = null;
+function pushSupported() { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; }
+function renderPushCard() {
+  const wrap = $('push-wrap');
+  if (!CONFIG.ONESIGNAL_APP_ID || localStorage.getItem(LS.PUSH_DISMISSED) === '1') { wrap.hidden = true; return; }
+  let html = '';
+  const card = (t, sub, btn) => `<div class="card nudge"><div class="ico" style="background:var(--violet-soft)">🔔</div><div style="flex:1;min-width:0"><div class="t">${t}</div><div class="s">${sub}</div></div>${btn || ''}<button class="x-btn" data-action="dismiss-push" aria-label="Dismiss">×</button></div>`;
+  if (isIOS && !isStandalone()) {
+    html = card('Get monthly reminders', 'On iPhone, add this app to your home screen first, then open it from there to turn reminders on.', `<button class="btn primary" data-action="install">How</button>`);
+  } else if (!pushSupported()) {
+    html = '';
+  } else if (Notification.permission === 'granted' && _OS && _OS.User.PushSubscription.optedIn) {
+    html = '';
+  } else if (Notification.permission === 'denied') {
+    html = card('Reminders are blocked', 'Allow notifications for this app in your phone’s settings to get a nudge on the 28th.');
+  } else {
+    html = card('Get monthly reminders', 'A gentle pop-up on the 28th of each month if you haven’t paid yet.', `<button class="btn primary" data-action="push-on">Turn on</button>`);
+  }
+  wrap.innerHTML = html; wrap.hidden = !html;
+}
+async function turnOnPush() {
+  if (!_OS) { toast('Reminders are still loading. Try again in a moment.'); return; }
+  try {
+    await _OS.Notifications.requestPermission();
+    if (Notification.permission === 'granted') {
+      await _OS.User.PushSubscription.optIn();
+      tagMe();
+      toast('Reminders on 🔔 You’ll get a nudge on the 28th.');
+    }
+  } catch (e) { console.warn(e); toast('Couldn’t turn on reminders on this phone.'); }
+  renderPushCard();
+}
+function tagMe() {
+  // Lets the reminder say how much *you* owe; only the member id is shared, nothing else
+  if (!_OS) return;
+  const me = getMe();
+  try { me ? _OS.User.addTag('member', me) : _OS.User.removeTag('member'); } catch (e) { /* ignore */ }
+}
+function initPush() {
+  if (!CONFIG.ONESIGNAL_APP_ID || !pushSupported()) { renderPushCard(); return; }
+  const scope = new URL('./', location.href).pathname;
+  const sdk = document.createElement('script');
+  sdk.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sdk.defer = true;
+  document.head.appendChild(sdk);
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async OneSignal => {
+    await OneSignal.init({
+      appId: CONFIG.ONESIGNAL_APP_ID,
+      serviceWorkerPath: scope.replace(/^\//, '') + 'sw.js',
+      serviceWorkerParam: { scope },
+      notifyButton: { enable: false },
+      promptOptions: { slidedown: { prompts: [] } }
+    });
+    _OS = OneSignal;
+    OneSignal.User.PushSubscription.addEventListener('change', renderPushCard);
+    tagMe(); renderPushCard();
+  });
+  renderPushCard();
 }
 
 // ── RENDER: Members ──
@@ -1021,7 +1183,7 @@ document.addEventListener('click', e => {
   const pick = e.target.closest('[data-pick]');
   if (pick) { openAnimalPicker(pick.dataset.pick); return; }
   const an = e.target.closest('[data-animal]');
-  if (an) { localStorage.setItem(LS.MY_ANIMAL, an.dataset.animal); closeSheet(); renderAll(); toast(`Lovely, you’re ${an.dataset.animal} now.`); return; }
+  if (an) { localStorage.setItem(LS.MY_ANIMAL, an.dataset.animal); closeSheet(); renderAll(); toast('Lovely! That’s your elephant now.'); return; }
   const yr = e.target.closest('[data-year]');
   if (yr) { _year = Number(yr.dataset.year); closeSheet(); renderAll(); toast(`Showing FY ${_year}.`); return; }
   const open = e.target.closest('[data-open]');
@@ -1041,6 +1203,8 @@ document.addEventListener('click', e => {
   const a = act.dataset.action;
   if (a === 'install') install();
   else if (a === 'close-sheet') closeSheet();
+  else if (a === 'push-on') turnOnPush();
+  else if (a === 'dismiss-push') { localStorage.setItem(LS.PUSH_DISMISSED, '1'); renderPushCard(); }
   else if (a === 'dismiss-install') { localStorage.setItem(LS.INSTALL_DISMISSED, '1'); updateInstallUI(); }
 });
 $('install-btn').addEventListener('click', install);
@@ -1081,6 +1245,7 @@ applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 
 // ── Boot ──
 updateInstallUI();
+initPush();
 loadData(false);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker not registered', err)));
