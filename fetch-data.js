@@ -23,11 +23,34 @@ const CONTRIBUTION_FIELDS = [
   'Note','Reference_Code','Members','Last_Payment_Date'
 ];
 
-async function fetchAll(tableId, fields) {
+// Optional columns: used when they exist in Airtable, skipped (instead of failing the sync) when they don't.
+//   Members.Avatar        – an animal emoji (e.g. 🦒) or name (e.g. giraffe) to override the automatic avatar
+//   Contributions.Fund_Year – a year number, only for payments that belong to a different year than their date
+const OPTIONAL_MEMBER_FIELDS = ['Avatar'];
+const OPTIONAL_CONTRIBUTION_FIELDS = ['Fund_Year'];
+
+async function fetchWithOptional(tableId, fields, optional) {
+  try {
+    return await fetchAll(tableId, fields.concat(optional));
+  } catch (err) {
+    if (optional.length && /UNKNOWN_FIELD_NAME/.test(err.message)) {
+      // Try each optional column on its own so one missing column doesn't hide the others
+      const present = [];
+      for (const f of optional) {
+        try { await fetchAll(tableId, fields.concat(present, [f]), 1); present.push(f); }
+        catch (e) { if (!/UNKNOWN_FIELD_NAME/.test(e.message)) throw e; console.log(`Optional column "${f}" not found, skipping.`); }
+      }
+      return fetchAll(tableId, fields.concat(present));
+    }
+    throw err;
+  }
+}
+
+async function fetchAll(tableId, fields, maxRecords) {
   let records = [], offset = null;
   const fp = fields.map(f => `fields[]=${encodeURIComponent(f)}`).join('&');
   do {
-    const url = `https://api.airtable.com/v0/${BASE_ID}/${tableId}?${fp}${offset ? '&offset=' + offset : ''}`;
+    const url = `https://api.airtable.com/v0/${BASE_ID}/${tableId}?${fp}${maxRecords ? '&maxRecords=' + maxRecords : ''}${offset ? '&offset=' + offset : ''}`;
     const res = await fetch(url, { headers: { Authorization: `Bearer ${PAT}` } });
     if (!res.ok) {
       throw new Error(`Airtable error ${res.status}: ${await res.text()}`);
@@ -41,8 +64,8 @@ async function fetchAll(tableId, fields) {
 
 async function main() {
   const [members, contributions] = await Promise.all([
-    fetchAll(MEMBERS_TABLE, MEMBER_FIELDS),
-    fetchAll(CONTRIBUTIONS_TABLE, CONTRIBUTION_FIELDS)
+    fetchWithOptional(MEMBERS_TABLE, MEMBER_FIELDS, OPTIONAL_MEMBER_FIELDS),
+    fetchWithOptional(CONTRIBUTIONS_TABLE, CONTRIBUTION_FIELDS, OPTIONAL_CONTRIBUTION_FIELDS)
   ]);
 
   const fs = await import('node:fs/promises');

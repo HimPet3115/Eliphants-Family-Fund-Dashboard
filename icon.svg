@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9B8FF"/><stop offset=".55" stop-color="#F5B8D8"/><stop offset="1" stop-color="#B5DBFF"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B3C3E0"/><stop offset="1" stop-color="#93A7CC"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(1.1) translate(-256 -262)">
+  <!-- ears -->
+  <ellipse cx="146" cy="250" rx="92" ry="98" fill="url(#skin)"/>
+  <ellipse cx="366" cy="250" rx="92" ry="98" fill="url(#skin)"/>
+  <ellipse cx="152" cy="254" rx="62" ry="68" fill="#F7B6C2"/>
+  <ellipse cx="360" cy="254" rx="62" ry="68" fill="#F7B6C2"/>
+  <!-- head -->
+  <ellipse cx="256" cy="262" rx="112" ry="104" fill="url(#skin)"/>
+  <!-- trunk -->
+  <path d="M230 300 C 228 350, 236 384, 266 396 C 292 406, 318 392, 318 370 C 318 356, 302 352, 296 364 C 292 374, 280 374, 276 360 C 270 340, 282 320, 282 300 Z" fill="url(#skin)"/>
+  <path d="M244 330 q14 4 28 0 M246 352 q14 4 28 0" stroke="#7D93BA" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- eyes (happy) -->
+  <path d="M196 252 q18 -20 36 0" stroke="#2E3A59" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M280 252 q18 -20 36 0" stroke="#2E3A59" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <ellipse cx="186" cy="292" rx="22" ry="14" fill="#FF8FA3" opacity=".75"/>
+  <ellipse cx="326" cy="292" rx="22" ry="14" fill="#FF8FA3" opacity=".75"/>
+</g>
+</svg>

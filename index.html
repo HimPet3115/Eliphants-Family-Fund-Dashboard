@@ -2,712 +2,1089 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Family Fund — Live Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Family Fund</title>
+<meta name="description" content="Eliphants Family Fund: contributions, members and monthly progress.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F5F6FC">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Family Fund">
+
+<script>
+  // Apply the saved light/dark choice before the page draws; otherwise follow the phone's setting.
+  (function () {
+    var t = localStorage.getItem('ff.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0A0B0F; --bg2: #111318; --bg3: #181B22;
-    --border: rgba(255,255,255,0.07);
-    --text: #F0F2F8; --muted: #6B7280; --subtle: #9CA3AF;
-    --purple: #8B5CF6; --purple-light: #A78BFA; --purple-dim: rgba(139,92,246,0.12); --purple-glow: rgba(139,92,246,0.25);
-    --yellow: #F59E0B; --yellow-light: #FCD34D; --yellow-dim: rgba(245,158,11,0.12);
-    --blue: #3B82F6; --blue-light: #60A5FA; --blue-dim: rgba(59,130,246,0.12);
-    --orange: #F97316; --orange-light: #FB923C; --orange-dim: rgba(249,115,22,0.12);
-    --green: #10B981; --red: #EF4444; --red-dim: rgba(239,68,68,0.12);
-    --radius: 14px; --radius-sm: 8px;
-    --font: 'Sora', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --bg: #F5F6FC; --surface: #FFFFFF; --surface2: #F4F3FB; --surface3: #ECEBF5;
+    --ink: #1E1B39; --subtle: #6B6987; --muted: #A9A7BF;
+    --border: rgba(30,27,57,0.06); --border-strong: rgba(30,27,57,0.12);
+    --violet: #7C5CFC; --violet-deep: #6440F5; --violet-soft: #EFEAFF;
+    --pink: #F07AB8; --pink-soft: #FDE8F3;
+    --sky: #5AA9F7; --sky-soft: #E4F1FE;
+    --mint: #2BB98A; --mint-soft: #DFF6EE;
+    --amber: #F2A93B; --amber-soft: #FDF1DC;
+    --rose: #F0656F; --rose-soft: #FDE7E9;
+    --grad: linear-gradient(120deg, #B9A6FF 0%, #F3A6CF 50%, #9FD0FF 100%);
+    --grad-strong: linear-gradient(120deg, #7C5CFC 0%, #E36BB0 55%, #5AA9F7 110%);
+    --radius: 24px; --radius-sm: 16px;
+    --shadow: 0 8px 28px rgba(76,60,160,0.07), 0 1px 2px rgba(30,27,57,0.04);
+    --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bar-bg: rgba(245,246,252,0.82); --nav-bg: rgba(255,255,255,.92); --toast-bg: #1E1B39;
+    --btn-dark: #1E1B39; --btn-dark-fg: #fff;
+    --glow1: rgba(185,166,255,0.35); --glow2: rgba(159,208,255,0.35); --glow3: rgba(243,166,207,0.22);
+    --av0: #EFEAFF; --av1: #FDE8F3; --av2: #E4F1FE; --av3: #DFF6EE; --av4: #FDF1DC; --av5: #FDE7E9; --av6: #E3F6F8; --av7: #EEF0F6;
+    color-scheme: light;
   }
-  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; max-width: 430px; margin: 0 auto; overflow-x: hidden; padding-bottom: 90px; }
+  :root[data-theme="dark"] {
+    --bg: #12111C; --surface: #1C1B2B; --surface2: #262538; --surface3: #302F45;
+    --ink: #F2F1FA; --subtle: #A6A4C2; --muted: #6F6D8C;
+    --border: rgba(255,255,255,0.06); --border-strong: rgba(255,255,255,0.12);
+    --violet: #9D84FF; --violet-deep: #B7A4FF; --violet-soft: rgba(157,132,255,0.16);
+    --pink-soft: rgba(240,122,184,0.16); --sky-soft: rgba(90,169,247,0.16); --mint: #3DD3A0; --mint-soft: rgba(61,211,160,0.14);
+    --amber-soft: rgba(242,169,59,0.16); --rose: #FF7C86; --rose-soft: rgba(255,124,134,0.15);
+    --shadow: 0 8px 28px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.3);
+    --bar-bg: rgba(18,17,28,0.82); --nav-bg: rgba(34,33,50,.92); --toast-bg: #302F45;
+    --btn-dark: #F2F1FA; --btn-dark-fg: #12111C;
+    --glow1: rgba(124,92,252,0.22); --glow2: rgba(90,169,247,0.16); --glow3: rgba(227,107,176,0.12);
+    --av0: rgba(157,132,255,.18); --av1: rgba(240,122,184,.18); --av2: rgba(90,169,247,.18); --av3: rgba(61,211,160,.16);
+    --av4: rgba(242,169,59,.18); --av5: rgba(255,124,134,.18); --av6: rgba(56,200,214,.16); --av7: rgba(255,255,255,.08);
+    color-scheme: dark;
+  }
+  html { background: var(--bg); }
+  body {
+    font-family: var(--font); color: var(--ink); min-height: 100vh; max-width: 480px; margin: 0 auto;
+    overflow-x: hidden; padding-bottom: calc(110px + var(--safe-bottom));
+    background:
+      radial-gradient(60% 30% at 0% 0%, var(--glow1), transparent 70%),
+      radial-gradient(55% 28% at 100% 4%, var(--glow2), transparent 70%),
+      radial-gradient(50% 25% at 60% 0%, var(--glow3), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "tnum" 1;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .cur { font-size: .5em; font-weight: 600; color: var(--subtle); margin-right: 3px; letter-spacing: 0; }
 
   /* LOADER */
-  .loader-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; transition: opacity 0.4s; }
-  .loader-spinner { width: 36px; height: 36px; border: 2px solid var(--border); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
-  .loader-text { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .loader-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 999; transition: opacity .4s; }
+  .loader-overlay img { width: 104px; height: 104px; border-radius: 24px; margin-bottom: 18px; animation: breathe 1.4s ease-in-out infinite; box-shadow: var(--shadow); }
+  .loader-text { font-size: 13px; font-weight: 600; color: var(--subtle); }
+  @keyframes breathe { 50% { transform: scale(.95); } }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  /* HEADER */
-  .header { padding: 52px 20px 16px; display: flex; justify-content: space-between; align-items: flex-start; }
-  .header-label { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-  .header-title { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
-  .header-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; border: 1px solid; }
-  .badge-purple { color: var(--purple-light); border-color: var(--purple); background: var(--purple-dim); }
-  .badge-yellow { color: var(--yellow-light); border-color: var(--yellow); background: var(--yellow-dim); }
-  .badge-blue   { color: var(--blue-light);   border-color: var(--blue);   background: var(--blue-dim); }
-  .badge-orange { color: var(--orange-light); border-color: var(--orange); background: var(--orange-dim); }
+  /* APP BAR */
+  .appbar { position: sticky; top: 0; z-index: 50; padding: calc(12px + var(--safe-top)) 20px 10px; display: flex; align-items: center; gap: 10px; background: var(--bar-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .appbar.scrolled { border-bottom-color: var(--border); }
+  .brand { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+  .brand img { width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; }
+  .brand-kicker { font-size: 12px; font-weight: 500; color: var(--subtle); }
+  .brand-title { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow); flex-shrink: 0; transition: transform .1s; }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn svg { width: 18px; height: 18px; stroke: var(--ink); }
+  .icon-btn.spinning svg { animation: spin .8s linear infinite; }
+  .icon-btn.install { background: var(--violet); box-shadow: 0 6px 16px rgba(124,92,252,.35); }
+  .icon-btn.install svg { stroke: #fff; }
 
-  /* SECTIONS */
-  .section { padding: 0 20px; margin-bottom: 24px; }
-  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  /* SYNC STRIP */
+  .sync-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 20px 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--subtle); background: var(--surface); border-radius: 99px; padding: 7px 12px; white-space: nowrap; box-shadow: var(--shadow); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
+  .chip.stale .dot { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+  .chip.offline .dot { background: var(--muted); box-shadow: 0 0 0 3px var(--surface3); }
+  .chip.year { color: var(--ink); font-weight: 700; }
+  .chip.year svg { stroke: var(--subtle); }
 
-  /* METRIC CARDS */
-  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; position: relative; overflow: hidden; animation: fadeUp 0.4s ease both; }
-  .metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent, var(--purple)); }
-  .metric-label { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
-  .metric-value { font-family: var(--mono); font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
-  .metric-value.large { font-size: 20px; }
-  .metric-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  /* LAYOUT */
+  .page { display: none; padding-top: 6px; }
+  .page.active { display: block; animation: rise .28s ease both; }
+  .section { padding: 0 20px; margin-bottom: 22px; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+  .section-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .section-link { font-size: 13px; font-weight: 700; color: var(--violet); }
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1.5px solid transparent; }
 
-  /* SUMMARY PILLS */
-  .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .summary-pill { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
-  .summary-pill-val { font-family: var(--mono); font-size: 15px; font-weight: 500; }
-  .summary-pill-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+  /* HERO */
+  .hero { padding: 20px; }
+  .hero-row { display: flex; align-items: center; gap: 14px; }
+  .hero-label { font-size: 13px; font-weight: 600; color: var(--subtle); }
+  .hero-total { font-size: 34px; font-weight: 800; letter-spacing: -.035em; margin: 4px 0 6px; line-height: 1.1; }
+  .hero-total .cur { font-size: 16px; }
+  .hero-sub { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--subtle); }
+  .delta { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--mint-soft); color: var(--mint); }
+  .ring { width: 108px; height: 108px; flex-shrink: 0; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track { stroke: var(--surface3); }
+  .ring-fill { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .ring-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring-pct { font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .ring-cap { font-size: 10px; font-weight: 600; color: var(--subtle); margin-top: 3px; }
+  .trio { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .hero .trio { margin-top: 18px; }
+  .hero .stat { background: var(--surface2); }
+  .stat { border-radius: var(--radius-sm); padding: 11px 12px; }
+  .stat-val { font-size: 16px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .stat-lbl { font-size: 11px; font-weight: 600; color: var(--subtle); margin-top: 2px; }
 
-  /* GAUGE */
-  .gauge-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 20px 20px; text-align: center; animation: fadeUp 0.5s ease both; }
-  .gauge-wrap { position: relative; width: 180px; margin: 0 auto 12px; }
-  .gauge-svg { width: 100%; }
-  .gauge-center { position: absolute; top: 72%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
-  .gauge-pct { font-family: var(--mono); font-size: 28px; font-weight: 500; line-height: 1; color: var(--purple-light); }
-  .gauge-sublabel { font-size: 9px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 4px; }
-  .gauge-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
-  .gauge-track { stroke: rgba(255,255,255,0.06); }
-  .gauge-fill { stroke: var(--purple); stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; filter: drop-shadow(0 0 6px var(--purple-glow)); }
+  /* MONTHLY BAR CHART */
+  .chart { padding: 18px 16px 14px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; padding: 0 4px; }
+  .chart-head .v { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .chart-head .l { font-size: 12px; font-weight: 600; color: var(--subtle); }
+  .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 120px; position: relative; }
+  .bars .target { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(124,92,252,.35); pointer-events: none; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+  .bar-col .b { width: 100%; max-width: 18px; border-radius: 8px; background: var(--surface3); transition: height .9s cubic-bezier(.2,.8,.2,1); min-height: 4px; }
+  .bar-col .b.on { background: linear-gradient(180deg, #F3A6CF, #B9A6FF); }
+  .bar-col .b.now { background: var(--grad-strong); }
+  .bar-lbls { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 8px; }
+  .bar-lbls span { text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); }
+  .bar-lbls span.now { color: var(--violet); font-weight: 800; }
 
-  /* MEMBER LIST */
-  .member-list { display: flex; flex-direction: column; gap: 8px; }
-  .member-row { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 12px; transition: border-color 0.2s, background 0.2s; animation: fadeUp 0.4s ease both; }
-  .member-row:hover { border-color: var(--yellow); background: var(--bg3); }
-  .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
-  .member-info { flex: 1; min-width: 0; }
-  .member-name { font-size: 14px; font-weight: 600; }
-  .member-group { font-size: 10px; color: var(--muted); margin-top: 1px; letter-spacing: 0.04em; }
-  .member-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
-  .member-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
-  .risk-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.02em; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
-  .risk-Excellent      { background: rgba(16,185,129,0.15); color: #10B981; }
-  .risk-Good   { background: rgba(245,158,11,0.15); color: #F59E0B; }
-  .risk-Fair     { background: rgba(239,68,68,0.15);  color: #EF4444; }
-  .risk-Getting-There { background: rgba(239,68,68,0.25);  color: #FF6B6B; }
-  .stag-badge { font-size: 9px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
-  .stag-yes { background: rgba(239,68,68,0.12); color: #EF4444; }
-  .stag-no  { background: rgba(16,185,129,0.12); color: #10B981; }
-  .completion-bar-wrap { margin-top: 7px; background: rgba(255,255,255,0.05); border-radius: 4px; height: 3px; overflow: hidden; }
-  .completion-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  /* MY CARD (gradient, like the references' feature card) */
+  .me-card { padding: 18px; color: #1E1B39; background: var(--grad); border: 0; box-shadow: 0 14px 34px rgba(160,120,240,.28); position: relative; overflow: hidden; }
+  .me-card::after { content: ''; position: absolute; right: -50px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .me-card > * { position: relative; z-index: 1; }
+  .me-top { display: flex; align-items: center; gap: 12px; }
+  .me-kicker { font-size: 12px; font-weight: 600; color: rgba(30,27,57,.65); }
+  .me-name { font-size: 17px; font-weight: 800; letter-spacing: -.01em; margin-top: 1px; }
+  .me-amount { margin-left: auto; text-align: right; flex-shrink: 0; }
+  .me-amount .v { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .me-amount .v .cur { color: rgba(30,27,57,.6); }
+  .me-amount .l { font-size: 11px; font-weight: 600; color: rgba(30,27,57,.65); margin-top: 1px; }
+  .me-card .months .mcell { background: rgba(255,255,255,.45); color: rgba(30,27,57,.5); }
+  .me-card .months .mcell.done { background: #fff; color: var(--violet-deep); }
+  .me-card .months .mcell.due { background: rgba(240,101,111,.16); color: #C9424C; }
+  .me-card .prog-sub { color: rgba(30,27,57,.7); }
+  .me-card .pill { background: rgba(255,255,255,.7); }
+  .me-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 12px 14px; border-radius: 99px; background: var(--surface2); color: var(--ink); transition: transform .1s; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--btn-dark); color: var(--btn-dark-fg); }
+  .btn.white { background: #fff; color: #1E1B39; }
+  .btn.ghost { background: rgba(255,255,255,.35); color: #1E1B39; }
+  .find-card { padding: 16px; color: #1E1B39; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--grad); border: 0; box-shadow: 0 14px 34px rgba(160,120,240,.25); }
+  .find-card .ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(255,255,255,.7); }
+  .find-card .ico svg { stroke: var(--violet-deep); }
+  .find-card .t { font-size: 16px; font-weight: 800; }
+  .find-card .s { font-size: 12.5px; font-weight: 500; color: rgba(30,27,57,.72); margin-top: 2px; line-height: 1.45; }
+  .find-card .go { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
 
-  /* MEMBER DETAIL */
-  .detail-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 10px; animation: fadeUp 0.3s ease both; }
-  .detail-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
-  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .detail-item-label { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
-  .detail-item-val { font-family: var(--mono); font-size: 13px; font-weight: 500; }
-  .back-btn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; padding: 0 20px; margin-bottom: 12px; margin-top: -4px; }
-  .back-btn:hover { color: var(--text); }
+  /* INSTALL PROMPT CARD */
+  .install-card { padding: 12px 8px 12px 12px; display: flex; align-items: center; gap: 12px; }
+  .install-card img { width: 44px; height: 44px; border-radius: 13px; }
+  .install-card .t { font-size: 14px; font-weight: 700; }
+  .install-card .s { font-size: 12px; font-weight: 500; color: var(--subtle); margin-top: 1px; }
+  .install-card .btn { flex: 0 0 auto; padding: 9px 16px; font-size: 13px; }
+  .x-btn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); font-size: 22px; flex-shrink: 0; }
 
-  /* PAYMENT ROWS */
-  .payment-row { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; animation: fadeUp 0.4s ease both; }
-  .payment-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-  .payment-name { font-size: 13px; font-weight: 600; }
-  .payment-amount { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--blue-light); }
-  .payment-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
-  .payment-ref { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 0.06em; }
-  .payment-date { font-size: 10px; color: var(--muted); }
-  .payment-months { font-size: 10px; color: var(--blue-light); background: var(--blue-dim); padding: 2px 8px; border-radius: 20px; margin-top: 6px; display: inline-block; }
-  .payment-note { font-size: 10px; color: var(--subtle); margin-top: 5px; font-style: italic; }
+  /* MONTH STRIP */
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .mcell { height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--muted); background: var(--surface2); }
+  .mcell.done { background: linear-gradient(160deg, #9B82FF, #7C5CFC); color: #fff; }
+  .mcell.due { background: var(--rose-soft); color: var(--rose); }
+  .mcell.now { box-shadow: 0 0 0 1.5px var(--ink) inset; }
 
-  /* MATRIX */
-  .matrix-wrap { overflow-x: auto; padding-bottom: 4px; }
-  .matrix { min-width: 580px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
-  .matrix-header { display: grid; grid-template-columns: 95px repeat(12, 1fr); background: var(--bg3); border-bottom: 1px solid var(--border); }
-  .mh-cell { font-size: 8px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 8px 3px; text-align: center; }
-  .mh-cell:first-child { text-align: left; padding-left: 10px; }
-  .matrix-row { display: grid; grid-template-columns: 95px repeat(12, 1fr); border-bottom: 1px solid var(--border); background: var(--bg2); }
-  .matrix-row:last-child { border-bottom: none; }
-  .m-name { font-size: 9px; font-weight: 600; color: var(--subtle); padding: 5px 4px 5px 10px; display: flex; align-items: center; line-height: 1.3; }
-  .m-cell { padding: 3px 2px; display: flex; align-items: center; justify-content: center; }
-  .month-block { width: 100%; height: 24px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; }
-  .paid   { background: var(--orange); color: #1A0A00; }
-  .unpaid { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); }
+  /* SEARCH */
+  .search { position: relative; margin-bottom: 10px; }
+  .search input { width: 100%; font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1.5px solid transparent; border-radius: 99px; padding: 14px 44px 14px 48px; outline: none; box-shadow: var(--shadow); transition: border-color .15s; -webkit-appearance: none; appearance: none; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search input::placeholder { color: var(--muted); }
+  .search input:focus { border-color: #C9BBFF; }
+  .search > svg { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); stroke: var(--subtle); pointer-events: none; }
+  .search .clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; color: var(--muted); font-size: 20px; display: none; }
+  .search.has-value .clear { display: grid; place-items: center; }
+  .hint { font-size: 12px; font-weight: 500; color: var(--subtle); margin: 0 6px 12px; }
 
-  /* HIGHLIGHT BAR */
-  .info-bar { background: linear-gradient(135deg, var(--purple-dim), transparent); border: 1px solid var(--purple-dim); border-left: 3px solid var(--purple); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; font-size: 11px; color: var(--subtle); line-height: 1.5; }
-  .info-bar strong { color: var(--purple-light); }
+  /* MEMBER ROWS */
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .row { padding: 12px 8px 12px 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; animation: rise .3s ease both; transition: transform .1s; }
+  .row:active, .prog:active { transform: scale(.985); }
+  .row.me, .prog.me, .pay.me { border-color: var(--violet); }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; line-height: 1; flex-shrink: 0; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .you-tag { font-size: 10px; font-weight: 800; color: var(--violet-deep); background: var(--violet-soft); padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+  .row-meta { font-size: 12px; font-weight: 500; color: var(--subtle); margin-top: 2px; }
+  .bar { margin-top: 8px; background: var(--surface2); border-radius: 6px; height: 6px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 6px; transition: width 1s ease; }
+  .pin-btn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .pin-btn svg { stroke: var(--muted); fill: none; transition: transform .2s; }
+  .pin-btn.on svg { stroke: var(--pink); fill: var(--pink); transform: scale(1.08); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .st-complete { background: var(--mint-soft); color: #1F9A72; }
+  .st-progress { background: var(--violet-soft); color: var(--violet-deep); }
+  .st-getting { background: var(--sky-soft); color: #2F7FD0; }
+  .st-none { background: var(--surface2); color: var(--subtle); }
+  .st-behind { background: var(--rose-soft); color: #C9424C; }
+  .empty { text-align: center; padding: 30px 20px; color: var(--subtle); font-size: 14px; font-weight: 500; }
 
-  /* ERROR */
-  .error-msg { background: var(--red-dim); border: 1px solid var(--red); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 12px; color: #EF4444; line-height: 1.7; margin: 16px 20px; }
-  .error-msg code { font-family: var(--mono); font-size: 10px; background: rgba(0,0,0,0.3); padding: 2px 5px; border-radius: 3px; }
-  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+  /* AVATAR BACKGROUNDS (soft pastels) */
+  .av0 { background: var(--av0); } .av1 { background: var(--av1); } .av2 { background: var(--av2); } .av3 { background: var(--av3); }
+  .av4 { background: var(--av4); } .av5 { background: var(--av5); } .av6 { background: var(--av6); } .av7 { background: var(--av7); }
 
-  /* NAV */
-  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(10,11,15,0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-top: 1px solid var(--border); display: flex; padding: 10px 0 22px; z-index: 100; }
-  .nav-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0; }
-  .nav-icon svg { display: block; }
-  .nav-label { font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); transition: color 0.2s; }
-  .nav-tab.active .nav-label { color: var(--tab-color); }
-  .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--tab-color); margin: 0 auto; opacity: 0; transition: opacity 0.2s; }
-  .nav-tab.active .nav-dot { opacity: 1; }
+  /* DETAIL */
+  .back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--violet); padding: 2px 20px 12px; }
+  .detail-head { padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .detail-head .avatar { width: 80px; height: 80px; font-size: 42px; margin-bottom: 10px; }
+  .detail-name { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; width: 100%; }
+  .detail-grid .stat { text-align: left; background: var(--surface2); }
+  .detail-head .btn { margin-top: 14px; width: 100%; }
 
-  .page { display: none; }
-  .page.active { display: block; }
+  /* PAYMENTS */
+  .pay { padding: 12px 14px 12px 12px; display: flex; align-items: center; gap: 12px; animation: rise .3s ease both; }
+  .pay .avatar { width: 42px; height: 42px; font-size: 21px; }
+  .pay-ico { width: 42px; height: 42px; border-radius: 50%; background: var(--mint-soft); display: grid; place-items: center; flex-shrink: 0; }
+  .pay-ico svg { stroke: var(--mint); }
+  .pay-main { flex: 1; min-width: 0; }
+  .pay-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pay-meta { font-size: 12px; font-weight: 500; color: var(--subtle); margin-top: 2px; }
+  .pay-meta .ref { font-size: 11px; letter-spacing: .03em; color: var(--muted); }
+  .pay-note { font-size: 12px; color: var(--subtle); margin-top: 3px; font-style: italic; }
+  .pay-right { text-align: right; flex-shrink: 0; }
+  .pay-amt { font-size: 15px; font-weight: 800; color: var(--mint); letter-spacing: -.01em; }
+  .pay-months { font-size: 11px; font-weight: 600; color: var(--subtle); margin-top: 1px; }
+  .seg { display: inline-flex; background: var(--surface); box-shadow: var(--shadow); border-radius: 99px; padding: 4px; margin-bottom: 12px; }
+  .seg button { font-size: 13px; font-weight: 700; color: var(--subtle); padding: 8px 18px; border-radius: 99px; }
+  .seg button.on { background: var(--btn-dark); color: var(--btn-dark-fg); }
+  .group-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 700; margin: 20px 4px 10px; }
+  .group-label span:last-child { font-size: 12px; font-weight: 600; color: var(--subtle); }
+  .group-label:first-child { margin-top: 0; }
 
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  /* PROGRESS */
+  .prog { padding: 14px; margin-bottom: 10px; cursor: pointer; animation: rise .3s ease both; transition: transform .1s; }
+  .prog-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .prog-head .avatar { width: 38px; height: 38px; font-size: 20px; }
+  .rank { font-size: 11px; font-weight: 800; color: var(--subtle); min-width: 26px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--surface2); display: grid; place-items: center; flex-shrink: 0; }
+  .rank.r1 { background: var(--amber-soft); color: #D08A20; } .rank.r2 { background: var(--surface2); color: var(--subtle); } .rank.r3 { background: rgba(232,128,70,.15); color: #D2773F; }
+  .prog-name { font-size: 15px; font-weight: 700; flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; }
+  .prog-amt { font-size: 15px; font-weight: 800; letter-spacing: -.01em; flex-shrink: 0; }
+  .prog-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--subtle); margin-top: 10px; }
+  .info { font-size: 13px; font-weight: 500; color: var(--subtle); padding: 13px 15px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow); margin-bottom: 12px; line-height: 1.5; }
+  .info b { color: var(--ink); }
 
-  /* AVATAR PALETTE */
-  .av0 { background: rgba(139,92,246,0.18); color: #A78BFA; }
-  .av1 { background: rgba(16,185,129,0.18); color: #10B981; }
-  .av2 { background: rgba(245,158,11,0.18); color: #F59E0B; }
-  .av3 { background: rgba(59,130,246,0.18); color: #60A5FA; }
-  .av4 { background: rgba(249,115,22,0.18); color: #FB923C; }
-  .av5 { background: rgba(239,68,68,0.18);  color: #EF4444; }
-  .av6 { background: rgba(20,184,166,0.18); color: #2DD4BF; }
-  .av7 { background: rgba(236,72,153,0.18); color: #F472B6; }
+  /* NAV (floating pill) */
+  .bottom-nav { position: fixed; bottom: calc(12px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 448px; background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(76,60,160,.14); border-radius: 99px; display: flex; padding: 6px; z-index: 100; }
+  .nav-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 0; border-radius: 99px; transition: background .2s, flex .2s; }
+  .nav-tab svg { width: 21px; height: 21px; stroke: var(--muted); transition: stroke .2s; flex-shrink: 0; }
+  .nav-label { font-size: 12px; font-weight: 700; color: #fff; display: none; }
+  .nav-tab.active { background: var(--grad-strong); flex: 1.7; }
+  .nav-tab.active svg { stroke: #fff; }
+  .nav-tab.active .nav-label { display: inline; }
 
-  /* PROGRESS CARDS */
-  .progress-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; animation: fadeUp 0.4s ease both; }
-  .progress-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-  .progress-name { font-size: 14px; font-weight: 600; }
-  .progress-amount { font-family: var(--mono); font-size: 13px; color: var(--orange-light); }
-  .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .progress-months { font-size: 11px; color: var(--muted); }
-  .progress-pct { font-family: var(--mono); font-size: 12px; font-weight: 600; }
-  .progress-track { background: rgba(255,255,255,0.05); border-radius: 6px; height: 8px; overflow: hidden; margin-bottom: 10px; }
-  .progress-fill { height: 100%; border-radius: 6px; transition: width 1s ease; }
-  .month-dots { display: flex; gap: 4px; flex-wrap: wrap; }
-  .month-dot { flex: 1; min-width: 18px; max-width: 28px; height: 28px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 7px; font-weight: 700; letter-spacing: 0; }
-  .month-dot.done { background: var(--orange); color: #1a0a00; }
-  .month-dot.current { background: var(--orange-dim); border: 1px solid var(--orange); color: var(--orange); }
-  .month-dot.future { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); color: transparent; }
-  .rank-badge { font-size: 9px; font-weight: 700; color: var(--muted); background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 2px 8px; }
-  .rank-badge.gold   { color: #F59E0B; border-color: #F59E0B; background: rgba(245,158,11,0.1); }
-  .rank-badge.silver { color: #9CA3AF; border-color: #9CA3AF; background: rgba(156,163,175,0.1); }
-  .rank-badge.bronze { color: #FB923C; border-color: #FB923C; background: rgba(249,115,22,0.1); }
+  /* SHEET */
+  .scrim { position: fixed; inset: 0; background: rgba(30,27,57,.3); z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%); width: 100%; max-width: 480px; background: var(--bg); border-radius: 28px 28px 0 0; z-index: 201; padding: 10px 20px calc(24px + var(--safe-bottom)); transition: transform .3s cubic-bezier(.2,.8,.2,1); visibility: hidden; }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; }
+  .grab { width: 44px; height: 5px; border-radius: 5px; background: var(--border-strong); margin: 0 auto 16px; }
+  .sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .sheet-head img { width: 58px; height: 58px; border-radius: 17px; }
+  .sheet-title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .sheet-sub { font-size: 13px; font-weight: 500; color: var(--subtle); margin-top: 2px; line-height: 1.4; }
+  .step { display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; margin-bottom: 10px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+  .step-text { font-size: 15px; font-weight: 500; line-height: 1.6; }
+  .glyph { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--sky-soft); vertical-align: middle; margin: 0 2px; }
+  .glyph svg { stroke: var(--sky); }
+  .sheet .btn { width: 100%; margin-top: 8px; }
+  .year-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--surface); box-shadow: var(--shadow); border-radius: 18px; margin-bottom: 10px; border: 1.5px solid transparent; }
+  .year-opt.on { border-color: var(--violet); }
+  .year-opt .y { font-size: 18px; font-weight: 800; }
+  .year-opt .s { font-size: 13px; font-weight: 600; color: var(--subtle); }
 
+  .animal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 6px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+  .animal-grid button { aspect-ratio: 1; border-radius: 50%; font-size: 26px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+  .animal-grid button.on { box-shadow: 0 0 0 2.5px var(--violet); }
+  .avatar.editable { position: relative; cursor: pointer; }
+  .avatar.editable::after { content: '✎'; position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 10px; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+
+  /* TOAST */
+  .toast { position: fixed; left: 50%; bottom: calc(86px + var(--safe-bottom)); transform: translate(-50%, 20px); background: var(--toast-bg); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.45; padding: 12px 16px; border-radius: 18px; width: calc(100% - 40px); max-width: 440px; z-index: 300; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: 0 10px 30px rgba(30,27,57,.25); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .error-msg { background: var(--rose-soft); border-radius: var(--radius-sm); padding: 14px 16px; font-size: 13px; font-weight: 600; color: #C9424C; line-height: 1.7; margin: 16px 20px; }
+  .error-msg code { font-size: 11px; background: rgba(255,255,255,.6); padding: 2px 5px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
 <!-- LOADER -->
 <div class="loader-overlay" id="loader">
-  <div class="loader-spinner"></div>
-  <div class="loader-text">Loading dashboard…</div>
+  <img src="icon-192.png" alt="">
+  <div class="loader-text">Loading Family Fund…</div>
 </div>
 
-<!-- ═══ DASHBOARD PAGE ═══ -->
-<div id="page-dashboard" class="page active">
-  <div class="header">
-    <div><div class="header-label">Family Fund</div><div class="header-title">Overview</div></div>
-    <div class="header-badge badge-purple" id="sync-badge" onclick="manualRefresh()" style="cursor:pointer" title="Tap to check for newer data">LOADING…</div>
-  </div>
-
-  <div class="section">
-    <div class="section-label" style="color:var(--purple)">Key Metrics</div>
-    <div class="metric-grid">
-      <div class="metric-card" style="--accent:var(--purple);animation-delay:.05s">
-        <div class="metric-label">Min. Monthly</div>
-        <div class="metric-value">Ksh <span style="color:var(--purple-light)">300</span></div>
-        <div class="metric-sub">per member</div>
-      </div>
-      <div class="metric-card" style="--accent:var(--purple);animation-delay:.1s">
-        <div class="metric-label">Monthly Target</div>
-        <div class="metric-value" id="m-monthly">—</div>
-        <div class="metric-sub">28 members × Ksh 300</div>
-      </div>
-      <div class="metric-card" style="--accent:var(--purple);animation-delay:.15s">
-        <div class="metric-label">Annual Target</div>
-        <div class="metric-value" id="m-annual">—</div>
-        <div class="metric-sub">FY 2026</div>
-      </div>
-      <div class="metric-card" style="--accent:var(--green);animation-delay:.2s">
-        <div class="metric-label">Total Collected</div>
-        <div class="metric-value large" id="m-total" style="color:var(--green)">—</div>
-        <div class="metric-sub" id="m-pct">loading…</div>
-      </div>
+<!-- APP BAR -->
+<header class="appbar" id="appbar">
+  <div class="brand">
+    <img src="icon-192.png" alt="">
+    <div style="min-width:0">
+      <div class="brand-kicker">Eliphants Family Fund</div>
+      <div class="brand-title" id="page-title">Home</div>
     </div>
+  </div>
+  <button class="icon-btn install" id="install-btn" aria-label="Install app" title="Install app" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+  </button>
+  <button class="icon-btn" id="theme-btn" aria-label="Switch light or dark mode" title="Light / dark mode">
+    <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <button class="icon-btn" id="refresh-btn" aria-label="Refresh data" title="Refresh data">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+  </button>
+</header>
 
+<div class="sync-strip">
+  <span class="chip" id="sync-chip"><span class="dot"></span><span id="sync-text">Loading…</span></span>
+  <button class="chip year" id="year-chip" aria-label="Choose fund year">
+    <span id="year-label">FY 2026</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+</div>
 
+<main>
+<!-- ═══ HOME ═══ -->
+<section id="page-dashboard" class="page active">
+  <div class="section" id="install-card-wrap" hidden>
+    <div class="card install-card">
+      <img src="icon-192.png" alt="">
+      <div style="flex:1;min-width:0">
+        <div class="t">Add to home screen</div>
+        <div class="s">Optional: opens like an app, even offline</div>
+      </div>
+      <button class="btn primary" data-action="install">Install</button>
+      <button class="x-btn" data-action="dismiss-install" aria-label="Dismiss">×</button>
+    </div>
   </div>
 
+  <div class="section" id="me-wrap"></div>
+
   <div class="section">
-    <div class="section-label" style="color:var(--purple)">Annual Goal Progress</div>
-    <div class="gauge-card">
-      <div class="gauge-wrap">
-        <svg class="gauge-svg" viewBox="0 0 120 70" fill="none">
-          <path class="gauge-track" d="M 10 65 A 50 50 0 0 1 110 65" stroke-width="8" fill="none"/>
-          <path class="gauge-fill" id="gauge-path" d="M 10 65 A 50 50 0 0 1 110 65" stroke-width="8" fill="none" stroke-dasharray="157" stroke-dashoffset="157"/>
-        </svg>
-        <div class="gauge-center">
-          <div class="gauge-pct" id="gauge-pct">—%</div>
-          <div class="gauge-sublabel">of annual goal</div>
+    <div class="card hero">
+      <div class="hero-row">
+        <div style="flex:1;min-width:0">
+          <div class="hero-label" id="hero-label">Collected in 2026</div>
+          <div class="hero-total" id="m-total"><span class="cur">Ksh</span>—</div>
+          <div class="hero-sub" id="m-pct">&nbsp;</div>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 120 120">
+            <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFC"/><stop offset=".55" stop-color="#E36BB0"/><stop offset="1" stop-color="#5AA9F7"/></linearGradient></defs>
+            <circle class="ring-track" cx="60" cy="60" r="50" stroke-width="13" fill="none"/>
+            <circle class="ring-fill" id="ring" cx="60" cy="60" r="50" stroke-width="13" fill="none" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          </svg>
+          <div class="ring-center"><div><div class="ring-pct" id="ring-pct">—</div><div class="ring-cap">of goal</div></div></div>
         </div>
       </div>
-      <div class="gauge-title">Ksh 100,800 Target · FY 2026</div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ MEMBERS PAGE ═══ -->
-<div id="page-members" class="page">
-  <div class="header">
-    <div><div class="header-label">Family Fund</div><div class="header-title">Members</div></div>
-    <div class="header-badge badge-yellow" id="members-badge">—</div>
-  </div>
-  <div class="section">
-    <div class="section-label" style="color:var(--yellow)">Member Directory</div>
-    <div class="member-list" id="members-list"><div class="empty-state">Loading…</div></div>
-  </div>
-</div>
-
-<!-- ═══ MEMBER DETAIL PAGE ═══ -->
-<div id="page-member-detail" class="page">
-  <div class="header">
-    <div><div class="header-label">Family Fund</div><div class="header-title" id="detail-name">Member</div></div>
-    <div class="header-badge badge-yellow" id="detail-status-badge">—</div>
-  </div>
-  <div class="back-btn" onclick="switchTab('members', document.querySelector('[data-tab=members]'))">
-    ← Back to Members
-  </div>
-  <div class="section" id="detail-section">
-    <div class="detail-card">
-      <div class="detail-title">Financial Summary</div>
-      <div class="detail-grid">
-        <div><div class="detail-item-label">Total Paid</div><div class="detail-item-val" id="d-paid">—</div></div>
-        <div><div class="detail-item-label">Months Covered</div><div class="detail-item-val" id="d-months">—</div></div>
-        <div><div class="detail-item-label">Completion Rate</div><div class="detail-item-val" id="d-comp">—</div></div>
-        <div><div class="detail-item-label">Last Payment</div><div class="detail-item-val" id="d-last">—</div></div>
+      <div class="trio">
+        <div class="stat"><div class="stat-val" id="g-members">—</div><div class="stat-lbl">Members</div></div>
+        <div class="stat"><div class="stat-val" id="g-uptodate" style="color:var(--mint)">—</div><div class="stat-lbl">Up to date</div></div>
+        <div class="stat"><div class="stat-val" id="g-behind" style="color:var(--rose)">—</div><div class="stat-lbl">Catching up</div></div>
       </div>
     </div>
-    <div class="section-label" style="color:var(--yellow);padding:0;margin-top:4px">Payment History</div>
-    <div id="detail-payments"><div class="empty-state">No payments found.</div></div>
   </div>
-</div>
 
-<!-- ═══ PAYMENTS PAGE ═══ -->
-<div id="page-payments" class="page">
-  <div class="header">
-    <div><div class="header-label">Family Fund</div><div class="header-title">Payments</div></div>
-    <div class="header-badge badge-blue" id="payments-badge">LEDGER</div>
-  </div>
   <div class="section">
-    <div class="section-label" style="color:var(--blue)">Contribution Records</div>
-    <div id="payments-list"><div class="empty-state">Loading…</div></div>
+    <div class="card chart">
+      <div class="chart-head"><div><div class="l">Collected per month</div><div class="v" id="chart-total">—</div></div><div class="l" id="chart-target">—</div></div>
+      <div class="bars" id="bars"></div>
+      <div class="bar-lbls" id="bar-lbls"></div>
+    </div>
   </div>
-</div>
 
-<!-- ═══ MONTHLY STATUS PAGE ═══ -->
-<div id="page-monthly" class="page">
-  <div class="header">
-    <div><div class="header-label">Family Fund</div><div class="header-title">2026 Progress</div></div>
-    <div class="header-badge badge-orange">JAN–DEC 2026</div>
-  </div>
   <div class="section">
-    <div class="section-label" style="color:var(--orange)">Member Progress Tracker</div>
-    <div class="info-bar"><strong>Target:</strong> 12 months · Ksh 3,600/- per member</div>
-    <div id="progress-list"><div class="empty-state">Loading…</div></div>
+    <div class="section-head"><div class="section-title">Latest payments</div><button class="section-link" data-goto="payments">See all</button></div>
+    <div class="list" id="recent-list"><div class="empty">Loading…</div></div>
   </div>
-</div>
+</section>
+
+<!-- ═══ MEMBERS ═══ -->
+<section id="page-members" class="page">
+  <div class="section">
+    <div class="search" id="search-wrap">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Find your name" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button class="clear" id="search-clear" aria-label="Clear search">×</button>
+    </div>
+    <div class="hint" id="pin-hint">Tap the ♡ next to your name to keep your status on top. It’s saved on this phone only.</div>
+    <div class="list" id="members-list"><div class="empty">Loading…</div></div>
+  </div>
+</section>
+
+<!-- ═══ MEMBER DETAIL ═══ -->
+<section id="page-member-detail" class="page">
+  <button class="back" data-goto="members">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+    Members
+  </button>
+  <div class="section" id="detail-section"></div>
+</section>
+
+<!-- ═══ PAYMENTS ═══ -->
+<section id="page-payments" class="page">
+  <div class="section">
+    <div class="seg" id="pay-seg" hidden>
+      <button class="on" data-filter="all">Everyone</button>
+      <button data-filter="mine">Just me</button>
+    </div>
+    <div id="payments-list"><div class="empty">Loading…</div></div>
+  </div>
+</section>
+
+<!-- ═══ MONTHLY PROGRESS ═══ -->
+<section id="page-monthly" class="page">
+  <div class="section">
+    <div class="info" id="monthly-info"></div>
+    <div id="progress-list"><div class="empty">Loading…</div></div>
+  </div>
+</section>
+</main>
 
 <!-- ═══ BOTTOM NAV ═══ -->
-<nav class="bottom-nav">
-  <div class="nav-tab active" style="--tab-color:var(--purple)" data-tab="dashboard" onclick="switchTab('dashboard',this)">
-    <div class="nav-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
-        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
-      </svg>
-    </div>
-    <div class="nav-label">Dashboard</div>
-    <div class="nav-dot"></div>
-  </div>
-  <div class="nav-tab" style="--tab-color:var(--yellow)" data-tab="members" onclick="switchTab('members',this)">
-    <div class="nav-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>
-      </svg>
-    </div>
-    <div class="nav-label">Members</div>
-    <div class="nav-dot"></div>
-  </div>
-  <div class="nav-tab" style="--tab-color:var(--blue)" data-tab="payments" onclick="switchTab('payments',this)">
-    <div class="nav-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
-      </svg>
-    </div>
-    <div class="nav-label">Payments</div>
-    <div class="nav-dot"></div>
-  </div>
-  <div class="nav-tab" style="--tab-color:var(--orange)" data-tab="monthly" onclick="switchTab('monthly',this)">
-    <div class="nav-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
-        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-      </svg>
-    </div>
-    <div class="nav-label">Monthly</div>
-    <div class="nav-dot"></div>
-  </div>
+<nav class="bottom-nav" aria-label="Sections">
+  <button class="nav-tab active" data-tab="dashboard" aria-label="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-tab" data-tab="members" aria-label="Members">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+    <span class="nav-label">Members</span>
+  </button>
+  <button class="nav-tab" data-tab="payments" aria-label="Payments">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+    <span class="nav-label">Payments</span>
+  </button>
+  <button class="nav-tab" data-tab="monthly" aria-label="Monthly">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    <span class="nav-label">Monthly</span>
+  </button>
 </nav>
 
+<!-- ═══ SHEET (install guide / year picker) ═══ -->
+<div class="scrim" id="scrim" data-action="close-sheet"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <img src="icon-192.png" alt="">
+    <div><div class="sheet-title" id="sheet-title"></div><div class="sheet-sub" id="sheet-sub"></div></div>
+  </div>
+  <div id="sheet-body"></div>
+  <button class="btn" data-action="close-sheet" id="sheet-close">Got it</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-// ╔══════════════════════════════════════════════════╗
-// ║  CONFIG — fill in your PAT and table IDs below  ║
-// ╚══════════════════════════════════════════════════╝
+// ════════════════════════════════════════════════════════════
+//  Data comes from data.json, which the GitHub Action
+//  (.github/workflows/sync.yml → fetch-data.js) rebuilds from
+//  Airtable. No Airtable token is ever sent to the browser.
+//
+//  Fund years: every payment counts toward the year of its
+//  Payment_Date. To book a payment to a different year (e.g. a
+//  January payment that clears December arrears), give it a
+//  number field "Fund_Year" in Airtable and add Fund_Year to
+//  CONTRIBUTION_FIELDS in fetch-data.js.
+// ════════════════════════════════════════════════════════════
 const CONFIG = {
-  DATA_URL: './data.json'   // produced daily by the GitHub Action — see fetch-data.js
+  DATA_URL: './data.json',
+  MONTHLY: 300,        // Ksh per member per month
+  FIRST_YEAR: 2026,
+  SYNC_NOTE: 'Airtable syncs at 8 AM, 2 PM and 8 PM (Nairobi).'
 };
+const LS = { ME: 'ff.me', MY_ANIMAL: 'ff.myAnimal', INSTALL_DISMISSED: 'ff.installDismissed', THEME: 'ff.theme' };
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const AV     = ['av0','av1','av2','av3','av4','av5','av6','av7'];
+// Animal avatars: each member gets their own animal, kept the same over time.
+const ANIMALS = ['🦁','🦒','🦓','🦏','🦛','🐆','🦩','🦜','🦉','🦊','🐼','🐨','🐯','🐰','🐻','🐧','🐢','🐬','🦋','🦚','🐪','🦦','🦔','🐒','🐱','🐶','🐸','🐳','🦌','🐞','🐝','🦥','🐿️','🦘','🐑','🐴'];
+// Names that can be typed in Airtable's Avatar column instead of an emoji
+const ANIMAL_NAMES = { lion:'🦁', giraffe:'🦒', zebra:'🦓', rhino:'🦏', hippo:'🦛', leopard:'🐆', cheetah:'🐆', flamingo:'🦩', parrot:'🦜', owl:'🦉', fox:'🦊', panda:'🐼', koala:'🐨', tiger:'🐯', rabbit:'🐰', bunny:'🐰', bear:'🐻', penguin:'🐧', turtle:'🐢', tortoise:'🐢', dolphin:'🐬', butterfly:'🦋', peacock:'🦚', camel:'🐪', otter:'🦦', hedgehog:'🦔', monkey:'🐒', cat:'🐱', dog:'🐶', frog:'🐸', whale:'🐳', deer:'🦌', ladybird:'🐞', ladybug:'🐞', bee:'🐝', sloth:'🦥', squirrel:'🐿️', kangaroo:'🦘', sheep:'🐑', horse:'🐴', elephant:'🐘', unicorn:'🦄', chick:'🐥', eagle:'🦅', swan:'🦢', crocodile:'🐊', gorilla:'🦍', buffalo:'🐃', cow:'🐮', pig:'🐷', mouse:'🐭', octopus:'🐙', fish:'🐠', shark:'🦈' };
+const PICKER = ['🦁','🦒','🦓','🦏','🦛','🐆','🐘','🦍','🐒','🐃','🦩','🦜','🦉','🦅','🦢','🦚','🐥','🐧','🦊','🐼','🐨','🐯','🐰','🐻','🐱','🐶','🦌','🐴','🦄','🐑','🐮','🐷','🐭','🐿️','🦔','🦦','🦥','🦘','🐪','🐢','🐊','🐸','🐬','🐳','🦈','🐠','🐙','🦋','🐞','🐝'];
+const AV = ['av0','av1','av2','av3','av4','av5','av6','av7'];
+const $ = id => document.getElementById(id);
+
+let _members = [], _contributions = [], _memberMap = {}, _animal = {}, _generatedAt = null, _fromCache = false;
+let _year = new Date().getFullYear(), _stats = {}, _payFilter = 'all', _query = '';
 
 // ── Helpers ──
-function fmt(n) {
-  if (n == null || n === '' || isNaN(Number(n))) return '—';
-  return 'Ksh ' + Math.round(Number(n)).toLocaleString();
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function fmtDate(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+function num(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+function fmt(n) { return (n == null || isNaN(Number(n))) ? '—' : 'Ksh ' + num(n); }
+function money(n) { return `<span class="cur">Ksh</span>${num(n)}`; }
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : '—'; }
+function fmtDateShort(d) { return d ? new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : '—'; }
+function monthKey(d) { return d ? new Date(d).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Undated'; }
+function hash(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
+function avClass(id) { return AV[hash(id) % AV.length]; }
+function avatar(id, editable) {
+  return `<div class="avatar ${avClass(id)} ${editable ? 'editable' : ''}" ${editable ? `data-pick="${id}" role="button" aria-label="Change my animal"` : 'aria-hidden="true"'}>${_animal[id] || '🐘'}</div>`;
 }
-function initials(name) {
-  if (!name) return '??';
-  const p = name.trim().split(' ');
-  return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+function chosenAnimal(m) {
+  // 1) set for everyone in Airtable's Avatar column, 2) picked on this phone, 3) automatic
+  const a = (m.fields.Avatar || '').toString().trim();
+  if (a) return ANIMAL_NAMES[a.toLowerCase()] || a;
+  return null;
 }
-function toPercent(val) {
-  if (val == null) return 0;
-  // Airtable stores as decimal (0.0–1.0+); multiply by 100 always since values rarely exceed 2.0
-  if (val <= 2) return Math.round(val * 100);
-  return Math.round(val); // already a percentage if somehow > 2
+function assignAnimals() {
+  // Chosen animals first; everyone else gets an automatic one. Oldest members pick first,
+  // so adding a new member never changes anyone else's animal.
+  _animal = {};
+  const taken = new Set();
+  _members.forEach(m => { const a = chosenAnimal(m); if (a) _animal[m.id] = a; });
+  Object.values(_animal).forEach(a => { const i = ANIMALS.indexOf(a); if (i >= 0) taken.add(i); });
+  [..._members].sort((a,b) => (a.createdTime||'').localeCompare(b.createdTime||'') || a.id.localeCompare(b.id)).forEach(m => {
+    if (_animal[m.id]) return;
+    let i = hash(m.id) % ANIMALS.length, tries = 0;
+    while (taken.has(i) && tries < ANIMALS.length) { i = (i + 1) % ANIMALS.length; tries++; }
+    taken.add(i); _animal[m.id] = ANIMALS[i];
+  });
+  // A pick made on this phone only changes this person's own animal, never anyone else's
+  const me = getMeRaw(), mine = localStorage.getItem(LS.MY_ANIMAL);
+  if (me && mine && _animal[me] && !chosenAnimal(_members.find(m => m.id === me))) _animal[me] = mine;
 }
-function riskLabel(risk) {
-  const map = {
-    'Excellent':    '🟢 Excellent',
-    'Good':         '🟣 Good',
-    'Fair':         '🟡 Fair',
-    'Getting There':'🔵 Getting There',
-    'Not Started':  '⚪ Not Started',
-  };
-  return map[risk] || risk;
-}
-function riskEmoji(risk) {
-  const map = {
-    'Excellent':    '🟢',
-    'Good':         '🟣',
-    'Fair':         '🟡',
-    'Getting There':'🔵',
-    'Not Started':  '⚪',
-  };
-  return map[risk] || '⚪';
-}
-function fixMonths(totalPaid) {
-  // Derive months from total paid: each month = Ksh 300
-  if (totalPaid == null || totalPaid === 0) return 0;
-  return Math.min(Math.round(Number(totalPaid) / 300), 12);
+function openAnimalPicker(id) {
+  const m = _members.find(x => x.id === id); if (!m) return;
+  const locked = !!(m.fields.Avatar || '').toString().trim();
+  const body = locked
+    ? `<div class="info">Your animal is set in the fund records, so everyone sees it. Ask the fund admin to change it.</div>`
+    : `<div class="animal-grid">${PICKER.map(a => `<button class="${_animal[id] === a ? 'on' : ''}" data-animal="${a}" aria-label="${a}">${a}</button>`).join('')}</div>
+       <div class="hint" style="margin-top:10px">Saved on this phone. To show it on everyone’s phone, ask the fund admin to add it to the records.</div>`;
+  openSheet('Choose your animal', 'Pick the one that feels most like you.', body, locked ? 'Close' : 'Done');
 }
 function relTime(ts) {
   const mins = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
   if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return `${mins} min ago`;
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.round(hrs / 24)}d ago`;
+  const days = Math.round(hrs / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
 }
-function setUpdatedBadge(generatedAt, checking) {
-  const badge = document.getElementById('sync-badge');
-  if (!badge) return;
-  if (checking) { badge.textContent = 'CHECKING…'; return; }
-  badge.textContent = generatedAt ? `UPDATED ${relTime(generatedAt).toUpperCase()}` : 'LIVE';
+function byDateDesc(a, b) { return new Date(b.fields.Payment_Date||0) - new Date(a.fields.Payment_Date||0); }
+function paidBy(c, memberId) { return Array.isArray(c.fields.Members) && c.fields.Members.includes(memberId); }
+function payerId(c) { const ids = Array.isArray(c.fields.Members) ? c.fields.Members : []; return ids[0] || null; }
+function payerName(c) { const id = payerId(c); return (id && _memberMap[id]) || c.fields.Member_Name || 'Unknown'; }
+
+// ── Fund years ──
+function yearOf(c) {
+  const f = c.fields;
+  if (f.Fund_Year) return Number(f.Fund_Year);
+  return f.Payment_Date ? new Date(f.Payment_Date).getFullYear() : null;
+}
+function availableYears() {
+  const ys = new Set([new Date().getFullYear()]);
+  _contributions.forEach(c => { const y = yearOf(c); if (y) ys.add(y); });
+  return [...ys].filter(y => y >= CONFIG.FIRST_YEAR).sort((a,b) => b - a);
+}
+function monthsDue(y) {
+  const now = new Date();
+  if (y < now.getFullYear()) return 12;
+  if (y > now.getFullYear()) return 0;
+  return now.getMonth() + 1;
+}
+function yearPayments() { return _contributions.filter(c => yearOf(c) === _year); }
+function computeStats() {
+  _stats = {};
+  _members.forEach(m => { _stats[m.id] = { paid: 0, last: null, pays: [] }; });
+  yearPayments().forEach(c => {
+    (c.fields.Members || []).forEach(id => {
+      const s = _stats[id]; if (!s) return;
+      s.paid += Number(c.fields.Amount_KES) || 0;
+      s.pays.push(c);
+      if (!s.last || new Date(c.fields.Payment_Date) > new Date(s.last)) s.last = c.fields.Payment_Date;
+    });
+  });
+  const yearTarget = CONFIG.MONTHLY * 12;
+  Object.values(_stats).forEach(s => {
+    s.months = Math.min(Math.floor(s.paid / CONFIG.MONTHLY), 12);
+    s.comp = Math.round(s.paid / yearTarget * 100);
+    s.pays.sort(byDateDesc);
+  });
+}
+function status(comp) {
+  if (comp >= 100) return { label: 'Complete', cls: 'st-complete', color: 'var(--mint)' };
+  if (comp >= 50)  return { label: 'Over halfway', cls: 'st-progress', color: 'var(--violet)' };
+  if (comp >= 1)   return { label: 'Under way', cls: 'st-getting', color: 'var(--sky)' };
+  return { label: 'Not started', cls: 'st-none', color: 'var(--muted)' };
+}
+
+// ── "Me": the pinned name, stored only on this phone ──
+function getMeRaw() { return localStorage.getItem(LS.ME); }
+function getMe() {
+  const id = localStorage.getItem(LS.ME);
+  return id && _members.some(m => m.id === id) ? id : null;
+}
+function togglePin(id) {
+  const was = getMe() === id;
+  if (was) { localStorage.removeItem(LS.ME); localStorage.removeItem(LS.MY_ANIMAL); } else { if (getMeRaw() !== id) localStorage.removeItem(LS.MY_ANIMAL); localStorage.setItem(LS.ME, id); }
+  renderAll();
+  const name = esc(_memberMap[id] || 'this member');
+  toast(was ? `Unpinned ${name}.` : `Hi ${name.split(' ')[0]} ${_animal[id] || ''} Your status now shows first on Home.`);
+}
+
+// ── Toast ──
+let _toastT;
+function toast(html, ms = 3400) {
+  const t = $('toast');
+  t.innerHTML = html; t.classList.add('show');
+  clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ── Sync chip ──
+function setSync(state) {
+  const chip = $('sync-chip'), txt = $('sync-text');
+  chip.classList.remove('stale', 'offline');
+  if (state === 'checking') { txt.textContent = 'Checking…'; return; }
+  if (!_generatedAt) { txt.textContent = 'No data yet'; chip.classList.add('offline'); return; }
+  const ageH = (Date.now() - new Date(_generatedAt).getTime()) / 3.6e6;
+  if (_fromCache || !navigator.onLine) {
+    chip.classList.add('offline');
+    const t = new Date(_generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    txt.textContent = `Offline · saved ${fmtDateShort(_generatedAt)}, ${t}`;
+  } else {
+    if (ageH > 36) chip.classList.add('stale');
+    txt.textContent = `Synced ${relTime(_generatedAt)}`;
+  }
 }
 
 function hideLoader() {
-  const l = document.getElementById('loader');
+  const l = $('loader');
   l.style.opacity = '0';
   setTimeout(() => l.style.display = 'none', 400);
 }
 function showError(err) {
   hideLoader();
   const msg = err && err.message ? err.message : String(err);
-  document.body.insertAdjacentHTML('afterbegin',
-    `<div class="error-msg">⚠️ Couldn't load the dashboard data.<br><br>${msg}<br><br>Check that <code>data.json</code> exists next to this file and that the daily sync Action has run at least once.</div>`);
+  document.querySelector('main').insertAdjacentHTML('afterbegin',
+    `<div class="error-msg">Couldn't load the fund data.<br><br>${esc(msg)}<br><br>Check your connection, or that <code>data.json</code> exists and the sync Action has run at least once.</div>`);
+  setSync();
 }
 
-// ── RENDER: Dashboard ──
-function renderDashboard(members) {
-  const totalPaid    = members.reduce((s,m) => s + (m.fields.Total_Paid || 0), 0);
-  const totalMonthly = members.reduce((s,m) => s + (m.fields.Monthly_Target || 0), 0);
-  const totalAnnual  = members.reduce((s,m) => s + (m.fields.Annual_Target || 0), 0);
-  const avgComp      = members.reduce((s,m) => s + toPercent(m.fields.Completion_Rate), 0) / members.length;
-
-  document.getElementById('m-monthly').textContent = 'Ksh 8,400';
-  document.getElementById('m-annual').textContent  = 'Ksh 100,800';
-  document.getElementById('m-total').textContent   = fmt(totalPaid);
-
-  const pct = Math.round((totalPaid / 100800) * 100);
-  document.getElementById('m-pct').textContent = `↑ ${pct}% of annual goal`;
-
-
-
-  const compDisplay = Math.round((totalPaid / 100800) * 100);
-  document.getElementById('gauge-pct').textContent = compDisplay + '%';
-  document.getElementById('gauge-path').setAttribute('stroke-dashoffset', 157 - (157 * Math.min(compDisplay, 100) / 100));
+// ── Month strip ──
+function monthStrip(monthsPaid, showDue) {
+  const due = monthsDue(_year);
+  const nowIdx = new Date().getFullYear() === _year ? new Date().getMonth() : -1;
+  return `<div class="months">${MONTHS.map((m, i) => {
+    const cls = i < monthsPaid ? 'done' : (showDue && i < due ? 'due' : '');
+    return `<div class="mcell ${cls} ${i === nowIdx ? 'now' : ''}" title="${m}">${m[0]}</div>`;
+  }).join('')}</div>`;
 }
 
-// ── RENDER: Members list ──
-function renderMembers(members) {
-  const active = members.filter(m => m.fields.Status === 'Active').length;
-  document.getElementById('members-badge').textContent = `${active || members.length} ACTIVE`;
+// ── RENDER: Home ──
+function renderDashboard() {
+  const n = _members.length;
+  const monthTarget = n * CONFIG.MONTHLY, yearTarget = monthTarget * 12;
+  const pays = yearPayments();
+  const total = pays.reduce((s, c) => s + (Number(c.fields.Amount_KES) || 0), 0);
+  const pct = yearTarget ? Math.round(total / yearTarget * 100) : 0;
+  $('hero-label').textContent = `Collected in ${_year}`;
+  $('m-total').innerHTML = money(total);
+  $('m-pct').innerHTML = total >= yearTarget
+    ? `<span class="delta">Goal reached</span>`
+    : `<span class="delta">${pct}%</span> ${fmt(yearTarget - total)} to go`;
+  $('ring-pct').textContent = pct + '%';
+  requestAnimationFrame(() => $('ring').setAttribute('stroke-dashoffset', 314.16 * (1 - Math.min(pct, 100) / 100)));
 
-  const list = document.getElementById('members-list');
-  if (!members.length) { list.innerHTML = '<div class="empty-state">No members found.</div>'; return; }
+  const due = monthsDue(_year);
+  const upToDate = _members.filter(m => _stats[m.id].months >= due).length;
+  $('g-members').textContent = n;
+  $('g-uptodate').textContent = upToDate;
+  $('g-behind').textContent = n - upToDate;
 
-  const sorted = [...members].sort((a,b) => (a.fields.Member_Name||'').localeCompare(b.fields.Member_Name||''));
+  // Monthly bar chart (by payment month)
+  const perMonth = Array(12).fill(0);
+  pays.forEach(c => { const d = new Date(c.fields.Payment_Date); if (d.getFullYear() === _year) perMonth[d.getMonth()] += Number(c.fields.Amount_KES) || 0; });
+  const max = Math.max(monthTarget, ...perMonth) || 1;
+  const nowIdx = new Date().getFullYear() === _year ? new Date().getMonth() : -1;
+  $('chart-total').innerHTML = money(nowIdx >= 0 ? perMonth[nowIdx] : total);
+  $('chart-total').previousElementSibling.textContent = nowIdx >= 0 ? `Collected in ${MONTHS[nowIdx]}` : `Collected per month`;
+  $('chart-target').textContent = `Target ${fmt(monthTarget)} / month`;
+  $('bars').innerHTML = `<div class="target" style="bottom:${monthTarget / max * 100}%"></div>` + perMonth.map((v, i) =>
+    `<div class="bar-col" title="${MONTHS[i]}: ${fmt(v)}"><div class="b ${v ? 'on' : ''} ${i === nowIdx ? 'now' : ''}" style="height:${Math.max(v / max * 100, 3)}%"></div></div>`).join('');
+  $('bar-lbls').innerHTML = MONTHS.map((m, i) => `<span class="${i === nowIdx ? 'now' : ''}">${m[0]}</span>`).join('');
 
-  list.innerHTML = sorted.map((m, i) => {
-    const f    = m.fields;
-    const name = f.Member_Name || 'Unknown';
-    const comp = toPercent(f.Completion_Rate);
-    const months = fixMonths(f.Total_Paid);
-    const statusLabel = comp >= 100 ? '✓ Complete' : comp >= 50 ? '↑ In Progress' : comp >= 1 ? '→ Getting There' : '○ Not Started';
-    const statusClass = comp >= 100 ? 'stag-no' : comp >= 1 ? 'stag-yes' : 'stag-yes';
-    const statusStyle = comp >= 100
-      ? 'background:rgba(16,185,129,0.15);color:#10B981;'
-      : comp >= 50
-      ? 'background:rgba(245,158,11,0.15);color:#F59E0B;'
-      : comp >= 1
-      ? 'background:rgba(59,130,246,0.15);color:#60A5FA;'
-      : 'background:rgba(107,114,128,0.15);color:#9CA3AF;';
-    const barColor = comp >= 100 ? 'var(--green)' : comp >= 50 ? 'var(--purple)' : comp >= 25 ? 'var(--yellow)' : 'var(--muted)';
-
-    return `
-    <div class="member-row" style="animation-delay:${i*0.04}s" onclick="openMemberDetail('${m.id}')">
-      <div class="avatar ${AV[i % AV.length]}">${initials(name)}</div>
-      <div class="member-info">
-        <div class="member-name">${name}</div>
-        <div class="member-meta">${months}/12 months · ${fmt(f.Total_Paid)}</div>
-        <div class="member-tags">
-          <span class="stag-badge" style="${statusStyle}">${statusLabel}</span>
+  // My status card
+  const meId = getMe(), wrap = $('me-wrap');
+  if (meId) {
+    const m = _members.find(x => x.id === meId), s = _stats[meId], f = m.fields;
+    const behind = Math.max(due - s.months, 0);
+    const last = s.last ? `Last paid ${fmtDate(s.last)}` : `No payments in ${_year} yet`;
+    const pill = behind
+      ? `<span class="pill st-behind">${behind} month${behind > 1 ? 's' : ''} to catch up · ${fmt(behind * CONFIG.MONTHLY)}</span>`
+      : `<span class="pill st-complete">${s.months >= 12 ? 'Year complete' : 'All caught up'}</span>`;
+    wrap.innerHTML = `
+      <div class="card me-card">
+        <div class="me-top">
+          ${avatar(m.id, true).replace('class="avatar', 'style="background:rgba(255,255,255,.75)" class="avatar')}
+          <div style="min-width:0">
+            <div class="me-kicker">My ${_year}</div>
+            <div class="me-name n">${esc(f.Member_Name)}</div>
+          </div>
+          <div class="me-amount"><div class="v">${money(s.paid)}</div><div class="l">${s.months} of 12 months</div></div>
         </div>
-        <div class="completion-bar-wrap"><div class="completion-bar" style="width:${comp}%;background:${barColor}"></div></div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ── RENDER: Member Detail ──
-let _members = [], _contributions = [];
-
-function openMemberDetail(memberId) {
-  const m = _members.find(x => x.id === memberId);
-  if (!m) return;
-  const f = m.fields;
-
-  const comp = toPercent(f.Completion_Rate);
-  const detailStatus = comp >= 100 ? 'Complete' : comp >= 50 ? 'In Progress' : comp >= 1 ? 'Getting There' : 'Not Started';
-  const detailBadgeColor = comp >= 100
-    ? 'color:#10B981;border-color:#10B981;background:rgba(16,185,129,0.12)'
-    : comp >= 50
-    ? 'color:#F59E0B;border-color:#F59E0B;background:rgba(245,158,11,0.12)'
-    : comp >= 1
-    ? 'color:#60A5FA;border-color:#3B82F6;background:rgba(59,130,246,0.12)'
-    : 'color:#9CA3AF;border-color:#6B7280;background:rgba(107,114,128,0.12)';
-  document.getElementById('detail-name').textContent = f.Member_Name || 'Member';
-  const badge = document.getElementById('detail-status-badge');
-  badge.textContent = detailStatus;
-  badge.setAttribute('style', detailBadgeColor);
-  document.getElementById('d-paid').textContent    = fmt(f.Total_Paid);
-  document.getElementById('d-months').textContent  = fixMonths(f.Total_Paid) + '/12';
-  document.getElementById('d-comp').textContent    = toPercent(f.Completion_Rate) + '%';
-  document.getElementById('d-last').textContent    = fmtDate(f.Last_Payment_Date);
-
-  // Filter payments for this member
-  const memberPayments = _contributions.filter(c => {
-    const linked = Array.isArray(c.fields.Members) ? c.fields.Members : [];
-    return linked.includes(memberId);
-  }).sort((a,b) => new Date(b.fields.Payment_Date||0) - new Date(a.fields.Payment_Date||0));
-
-  const dp = document.getElementById('detail-payments');
-  if (!memberPayments.length) {
-    dp.innerHTML = '<div class="empty-state">No payments recorded.</div>';
-  } else {
-    dp.innerHTML = memberPayments.map((c,i) => {
-      const cf = c.fields;
-      return `
-      <div class="payment-row" style="animation-delay:${i*0.05}s">
-        <div class="payment-top">
-          <div class="payment-name">${fmtDate(cf.Payment_Date)}</div>
-          <div class="payment-amount">${fmt(cf.Amount_KES)}</div>
+        <div style="margin-top:16px">${monthStrip(s.months, true)}</div>
+        <div class="prog-sub"><span>${last}</span>${pill}</div>
+        <div class="me-actions">
+          <button class="btn white" data-open="${m.id}">My payments</button>
+          <button class="btn ghost" data-goto="members" data-focus="1">Not you?</button>
         </div>
-        <div class="payment-bottom">
-          <div class="payment-ref">REF: ${cf.Reference_Code || '—'}</div>
-        </div>
-        <div class="payment-months">${cf.Months_Covered || 1} month${(cf.Months_Covered||1)!==1?'s':''} covered</div>
-        ${cf.Note ? `<div class="payment-note">${cf.Note}</div>` : ''}
       </div>`;
-    }).join('');
+  } else {
+    wrap.innerHTML = `
+      <button class="card find-card" data-goto="members" data-focus="1">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <div style="flex:1"><div class="t">Find your name</div><div class="s">Tap ♡ next to it once, and your own status shows here every time.</div></div>
+        <div class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E1B39" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></div>
+      </button>`;
   }
 
-  switchTab('member-detail', null);
+  const recent = [...pays].sort(byDateDesc).slice(0, 4);
+  $('recent-list').innerHTML = recent.length ? recent.map(c => payRow(c, true)).join('')
+    : `<div class="card empty">No payments in ${_year} yet.</div>`;
 }
 
-// ── RENDER: Payments ledger ──
-function renderPayments(contributions, memberMap) {
-  const badge = document.getElementById('payments-badge');
-  badge.textContent = contributions.length + ' RECORDS';
-
-  const list = document.getElementById('payments-list');
-  if (!contributions.length) { list.innerHTML = '<div class="empty-state">No payments found.</div>'; return; }
-
-  const sorted = [...contributions].sort((a,b) => new Date(b.fields.Payment_Date||0) - new Date(a.fields.Payment_Date||0));
-
-  list.innerHTML = sorted.map((c, i) => {
-    const f   = c.fields;
-    const ids = Array.isArray(f.Members) ? f.Members : [];
-    const memberName = ids.length ? (memberMap[ids[0]] || f.Member_Name || 'Unknown') : (f.Member_Name || 'Unknown');
-
-    return `
-    <div class="payment-row" style="animation-delay:${i*0.04}s">
-      <div class="payment-top">
-        <div class="payment-name">${memberName}</div>
-        <div class="payment-amount">${fmt(f.Amount_KES)}</div>
+// ── RENDER: Members ──
+function memberRow(m, i) {
+  const f = m.fields, name = f.Member_Name || 'Unknown', s = _stats[m.id], st = status(s.comp);
+  const isMe = getMe() === m.id;
+  return `
+    <div class="card row ${isMe ? 'me' : ''}" style="animation-delay:${Math.min(i,12)*0.025}s" data-open="${m.id}">
+      ${avatar(m.id)}
+      <div class="row-main">
+        <div class="row-name"><span class="n">${esc(name)}</span>${isMe ? '<span class="you-tag">Me</span>' : ''}</div>
+        <div class="row-meta">${s.months}/12 months · ${fmt(s.paid)}</div>
+        <div class="bar"><div style="width:${Math.min(s.comp,100)}%;background:${s.comp >= 100 ? 'var(--mint)' : 'var(--grad-strong)'}"></div></div>
       </div>
-      <div class="payment-bottom">
-        <div class="payment-ref">REF: ${f.Reference_Code || '—'}</div>
-        <div class="payment-date">${fmtDate(f.Payment_Date)}</div>
-      </div>
-      <div class="payment-months">${f.Months_Covered || 1} month${(f.Months_Covered||1)!==1?'s':''} covered</div>
-      ${f.Note ? `<div class="payment-note">${f.Note}</div>` : ''}
+      <button class="pin-btn ${isMe ? 'on' : ''}" data-pin="${m.id}" aria-label="${isMe ? 'Unpin' : 'Pin'} ${esc(name)} as me" title="${isMe ? 'Unpin' : 'This is me'}">
+        <svg width="22" height="22" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.8 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.3 4.4 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>
+      </button>
     </div>`;
+}
+function renderMembers() {
+  const list = $('members-list'), meId = getMe();
+  $('pin-hint').hidden = !!meId;
+  if (!_members.length) { list.innerHTML = '<div class="empty">No members found.</div>'; return; }
+  const q = _query.trim().toLowerCase();
+  let rows = [..._members].sort((a,b) => (a.fields.Member_Name||'').localeCompare(b.fields.Member_Name||''));
+  if (q) rows = rows.filter(m => (m.fields.Member_Name || '').toLowerCase().includes(q));
+  else if (meId) rows = [rows.find(m => m.id === meId), ...rows.filter(m => m.id !== meId)];
+  list.innerHTML = rows.length ? rows.map(memberRow).join('')
+    : `<div class="empty">No one matches “${esc(_query)}”.</div>`;
+}
+
+// ── RENDER: Member detail ──
+let _detailId = null;
+function openMemberDetail(memberId, keepScroll) {
+  const m = _members.find(x => x.id === memberId);
+  if (!m) return;
+  _detailId = memberId;
+  const f = m.fields, s = _stats[memberId], st = status(s.comp);
+  const isMe = getMe() === m.id;
+  $('detail-section').innerHTML = `
+    <div class="card detail-head">
+      ${avatar(m.id, isMe)}
+      <div class="detail-name">${esc(f.Member_Name || 'Member')}</div>
+      <div style="margin-top:6px"><span class="pill ${st.cls}">${st.label}</span></div>
+      <div class="detail-grid">
+        <div class="stat"><div class="stat-val">${fmt(s.paid)}</div><div class="stat-lbl">Paid in ${_year}</div></div>
+        <div class="stat"><div class="stat-val">${s.months}/12</div><div class="stat-lbl">Months covered</div></div>
+        <div class="stat"><div class="stat-val">${s.comp}%</div><div class="stat-lbl">Of the year</div></div>
+        <div class="stat"><div class="stat-val">${fmtDateShort(s.last)}</div><div class="stat-lbl">Last payment</div></div>
+      </div>
+      <div style="margin-top:14px;width:100%">${monthStrip(s.months, true)}</div>
+      <button class="btn ${isMe ? '' : 'primary'}" data-pin="${m.id}">${isMe ? 'Unpin, this isn’t me' : '♡ This is me'}</button>
+    </div>
+    <div class="section-head" style="margin-top:22px"><div class="section-title">${_year} payments</div><div class="stat-lbl">${s.pays.length}</div></div>
+    <div class="list">${s.pays.length ? s.pays.map(c => payRow(c, false)).join('') : `<div class="card empty">No payments in ${_year} yet.</div>`}</div>`;
+  if (!keepScroll) showPage('member-detail', f.Member_Name || 'Member');
+}
+
+// ── RENDER: Payments ──
+const CHECK_ICON = '<div class="pay-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>';
+function payRow(c, withName) {
+  const f = c.fields, mc = f.Months_Covered || 1;
+  const meId = getMe(), isMe = withName && meId && paidBy(c, meId);
+  const pid = payerId(c);
+  const note = f.Note && !/^standard monthly payment$/i.test(f.Note.trim()) ? `<div class="pay-note">${esc(f.Note)}</div>` : '';
+  return `
+    <div class="card pay ${isMe ? 'me' : ''}">
+      ${withName && pid ? avatar(pid) : CHECK_ICON}
+      <div class="pay-main">
+        <div class="pay-name">${withName ? esc(payerName(c)) : fmtDate(f.Payment_Date)}</div>
+        <div class="pay-meta">${withName ? fmtDate(f.Payment_Date) + ' · ' : ''}<span class="ref">${esc(f.Reference_Code || '—')}</span></div>
+        ${note}
+      </div>
+      <div class="pay-right">
+        <div class="pay-amt">+${num(f.Amount_KES)}</div>
+        <div class="pay-months">${mc} month${mc !== 1 ? 's' : ''}</div>
+      </div>
+    </div>`;
+}
+function renderPayments() {
+  const list = $('payments-list'), meId = getMe();
+  $('pay-seg').hidden = !meId;
+  if (!meId) _payFilter = 'all';
+  document.querySelectorAll('#pay-seg button').forEach(b => b.classList.toggle('on', b.dataset.filter === _payFilter));
+  let rows = [...yearPayments()].sort(byDateDesc);
+  if (_payFilter === 'mine') rows = rows.filter(c => paidBy(c, meId));
+  if (!rows.length) { list.innerHTML = `<div class="card empty">No payments in ${_year} yet.</div>`; return; }
+  const groups = [];
+  rows.forEach(c => {
+    const key = monthKey(c.fields.Payment_Date);
+    if (!groups.length || groups[groups.length - 1].key !== key) groups.push({ key, items: [] });
+    groups[groups.length - 1].items.push(c);
+  });
+  list.innerHTML = groups.map(g => {
+    const total = g.items.reduce((s, c) => s + (Number(c.fields.Amount_KES) || 0), 0);
+    return `<div class="group-label"><span>${g.key}</span><span>${fmt(total)}</span></div>
+            <div class="list">${g.items.map(c => payRow(c, true)).join('')}</div>`;
   }).join('');
 }
 
-// ── RENDER: 2026 Progress Tracker ──
-function renderMatrix(members, contributions) {
-  const list = document.getElementById('progress-list');
-  if (!members.length) { list.innerHTML = '<div class="empty-state">No data.</div>'; return; }
-
-  const MONTH_LABELS = ['J','F','M','A','M','J','J','A','S','O','N','D'];
-  const currentMonth = new Date().getMonth(); // 0-indexed, reflects current month in 2026
-
-  // Build paid months per member from Contributions
-  const paidMap = {};
-  members.forEach(m => { paidMap[m.id] = new Set(); });
-
-  contributions.forEach(c => {
-    const f = c.fields;
-    if (!f.Payment_Date) return;
-    const payDate  = new Date(f.Payment_Date);
-    if (payDate.getFullYear() !== 2026) return; // only 2026 contributions
-    const payMonth = payDate.getMonth();
-    const covered  = Math.min(Number(f.Months_Covered) || 1, 12);
-    const ids      = Array.isArray(f.Members) ? f.Members : [];
-
-    ids.forEach(mid => {
-      if (!paidMap[mid]) paidMap[mid] = new Set();
-      for (let i = 0; i < covered; i++) {
-        const m = (payMonth - i + 12) % 12;
-        paidMap[mid].add(m);
-      }
-    });
-  });
-
-  // Sort members by Completion_Rate descending
-  const sorted = [...members].sort((a,b) => toPercent(b.fields.Completion_Rate) - toPercent(a.fields.Completion_Rate));
-
+// ── RENDER: Monthly progress ──
+function renderMatrix() {
+  const list = $('progress-list');
+  $('monthly-info').innerHTML = `<b>${_year} goal:</b> 12 months · ${fmt(CONFIG.MONTHLY * 12)} each. Purple squares are months paid.`;
+  if (!_members.length) { list.innerHTML = '<div class="empty">No data.</div>'; return; }
+  const meId = getMe();
+  const sorted = [..._members].sort((a,b) => _stats[b.id].paid - _stats[a.id].paid || (a.fields.Member_Name||'').localeCompare(b.fields.Member_Name||''));
   list.innerHTML = sorted.map((m, i) => {
-    const f      = m.fields;
-    const name   = f.Member_Name || 'Unknown';
-    const comp   = toPercent(f.Completion_Rate);
-    const months = fixMonths(f.Total_Paid);
-    const paid   = paidMap[m.id] || new Set();
-    const risk   = f.Risk_Level || '—';
-
-    const barColor = risk === 'Excellent' ? 'var(--green)' : risk === 'Good' ? 'var(--purple)' : risk === 'Fair' ? 'var(--yellow)' : risk === 'Getting There' ? 'var(--blue)' : 'var(--muted)';
-
-    const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-    const rankLabel = i === 0 ? '🥇 #1' : i === 1 ? '🥈 #2' : i === 2 ? '🥉 #3' : `#${i+1}`;
-
-    // Mark months Jan onwards based on months paid count
-    const dots = MONTH_LABELS.map((lbl, idx) => {
-      const isDone = idx < months;
-      const cls    = isDone ? 'done' : 'future';
-      return `<div class="month-dot ${cls}">${isDone ? '✓' : ''}</div>`;
-    }).join('');
-
-    const statusLabel = riskLabel(risk);
-
+    const f = m.fields, s = _stats[m.id], isMe = m.id === meId;
     return `
-    <div class="progress-card" style="animation-delay:${i*0.05}s">
-      <div class="progress-header">
-        <div>
-          <div class="progress-name">${name}</div>
+      <div class="card prog ${isMe ? 'me' : ''}" style="animation-delay:${Math.min(i,12)*0.025}s" data-open="${m.id}">
+        <div class="prog-head">
+          ${avatar(m.id)}
+          <div class="prog-name"><span class="n">${esc(f.Member_Name || 'Unknown')}</span>${isMe ? '<span class="you-tag">Me</span>' : ''}</div>
+          <div class="rank ${s.paid > 0 && i < 3 ? 'r' + (i+1) : ''}">#${i+1}</div>
         </div>
-        <div style="text-align:right">
-          <div class="progress-amount">${fmt(f.Total_Paid)}</div>
-          <div style="margin-top:4px"><span class="rank-badge ${rankClass}">${rankLabel}</span></div>
-        </div>
-      </div>
-      <div class="progress-meta">
-        <div class="progress-months">${months} / 12 months paid</div>
-        <div class="progress-pct" style="color:${barColor}">${comp}%</div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" style="width:${comp}%;background:${barColor}"></div>
-      </div>
-      <div class="month-dots">${dots}</div>
-    </div>`;
+        ${monthStrip(s.months, false)}
+        <div class="prog-sub"><span>${s.months} of 12 months · ${s.comp}%</span><span style="color:var(--ink);font-weight:800">${fmt(s.paid)}</span></div>
+      </div>`;
   }).join('');
 }
 
 // ── Navigation ──
-function switchTab(pageId, tabEl) {
+const TITLES = { dashboard: 'Home', members: 'Members', payments: 'Payments', monthly: 'Progress' };
+function showPage(pageId, title) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => {
-    t.classList.remove('active');
-    const svg = t.querySelector('svg');
-    if (svg) svg.setAttribute('stroke', 'var(--muted)');
-  });
-
-  document.getElementById('page-' + pageId).classList.add('active');
-
-  if (tabEl) {
-    tabEl.classList.add('active');
-    const svg = tabEl.querySelector('svg');
-    if (svg) svg.setAttribute('stroke', getComputedStyle(tabEl).getPropertyValue('--tab-color').trim());
-  }
+  $('page-' + pageId).classList.add('active');
+  const tab = pageId === 'member-detail' ? 'members' : pageId;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $('page-title').textContent = title || TITLES[pageId] || '';
+  window.scrollTo({ top: 0 });
 }
 
-// ── Boot ──
 function renderAll() {
-  const memberMap = {};
-  _members.forEach(m => { memberMap[m.id] = m.fields.Member_Name; });
-  renderDashboard(_members);
-  renderMembers(_members);
-  renderPayments(_contributions, memberMap);
-  renderMatrix(_members, _contributions);
+  _memberMap = {};
+  _members.forEach(m => { _memberMap[m.id] = m.fields.Member_Name; });
+  assignAnimals();
+  computeStats();
+  $('year-label').textContent = `FY ${_year}`;
+  renderDashboard();
+  renderMembers();
+  renderPayments();
+  renderMatrix();
+  if (_detailId && $('page-member-detail').classList.contains('active')) openMemberDetail(_detailId, true);
 }
 
-// ── Load data.json (written daily by the GitHub Action / fetch-data.js) ──
+// ── Load data.json ──
+let _loading = false;
 async function loadData(isManual) {
-  if (isManual) setUpdatedBadge(null, true);
+  if (_loading) return;
+  _loading = true;
+  const btn = $('refresh-btn');
+  btn.classList.add('spinning');
+  if (isManual) setSync('checking');
+  const before = _generatedAt;
   try {
-    // cache-bust so a manual tap always gets the latest committed file, not a cached copy
-    const res = await fetch(`${CONFIG.DATA_URL}?t=${Date.now()}`);
+    const res = await fetch(`${CONFIG.DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Could not load data.json (HTTP ${res.status})`);
     const d = await res.json();
-    _members       = d.members || [];
-    _contributions = d.contributions || [];
+    _fromCache = res.headers.get('X-From-Cache') === '1';
+    _members = d.members || [];
+    // Skip blank rows from Airtable (no date or no amount)
+    _contributions = (d.contributions || []).filter(c => c.fields && c.fields.Payment_Date && c.fields.Amount_KES);
+    _generatedAt = d.generatedAt || null;
+    if (!availableYears().includes(_year)) _year = availableYears()[0];
     renderAll();
-    setUpdatedBadge(d.generatedAt);
+    setSync();
     hideLoader();
+    if (isManual) {
+      if (_fromCache) toast('You’re offline, so this is the last saved copy.');
+      else if (before && before !== _generatedAt) toast('Updated with the latest numbers.');
+      else toast(`You have the latest numbers. ${CONFIG.SYNC_NOTE}`, 4500);
+    }
   } catch (err) {
     console.error(err);
-    if (isManual) {
-      setUpdatedBadge(null); // revert badge, keep showing whatever was on screen
-    } else {
-      showError(err);
-    }
+    if (_generatedAt) { setSync(); if (isManual) toast('Couldn’t refresh. Check your connection and try again.'); }
+    else showError(err);
+  } finally {
+    btn.classList.remove('spinning');
+    _loading = false;
   }
 }
 
-function manualRefresh() { loadData(true); }
-function init() { loadData(false); }
+// ── Sheet (install guide / year picker) ──
+function openSheet(title, sub, bodyHtml, closeLabel) {
+  $('sheet-title').textContent = title;
+  $('sheet-sub').textContent = sub;
+  $('sheet-body').innerHTML = bodyHtml;
+  $('sheet-close').textContent = closeLabel || 'Got it';
+  $('scrim').classList.add('open'); $('sheet').classList.add('open');
+}
+function closeSheet() { $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); }
 
-init();
+function openYearPicker() {
+  const body = availableYears().map(y => {
+    const total = _contributions.filter(c => yearOf(c) === y).reduce((s, c) => s + (Number(c.fields.Amount_KES) || 0), 0);
+    return `<button class="year-opt ${y === _year ? 'on' : ''}" data-year="${y}"><span class="y">FY ${y}</span><span class="s">${total ? fmt(total) + ' collected' : 'New year, fresh start'}</span></button>`;
+  }).join('');
+  openSheet('Choose a year', 'Same members and targets, each year counted on its own.', body, 'Close');
+}
+
+// ── Install (Add to Home Screen) ──
+let _deferredPrompt = null;
+const ua = navigator.userAgent;
+const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(ua);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+const SHARE_ICON = '<span class="glyph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+const PLUS_ICON  = '<span class="glyph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>';
+const DOTS_ICON  = '<span class="glyph"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:var(--sky);stroke:none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span>';
+
+function step(n, html) { return `<div class="step"><div class="step-num">${n}</div><div class="step-text">${html}</div></div>`; }
+function openInstallGuide() {
+  let steps;
+  if (isIOS) {
+    const inSafari = !/crios|fxios|edgios/i.test(ua);
+    steps = (inSafari ? '' : `<div class="info">Works best in <b>Safari</b>. If you don’t see the option below, open this page in Safari first.</div>`) +
+      step(1, `Tap the <b>Share</b> button ${SHARE_ICON} ${inSafari ? 'at the bottom of the screen' : 'in the browser toolbar'}.`) +
+      step(2, `Scroll down, tap <b>Add to Home Screen</b> ${PLUS_ICON}, then <b>Add</b>.`);
+  } else if (isAndroid) {
+    steps = step(1, `Tap the browser menu ${DOTS_ICON} at the top right.`) +
+            step(2, `Tap <b>Install app</b> or <b>Add to Home screen</b>, then confirm.`);
+  } else {
+    steps = step(1, `In Chrome or Edge, click the <b>install</b> icon at the right end of the address bar.`) +
+            step(2, `On a phone, open this same link and use <b>Add to Home Screen</b>.`);
+  }
+  openSheet('Install Family Fund', 'Opens full screen like any other app. Free, no app store needed.', steps);
+}
+async function install() {
+  if (_deferredPrompt) {
+    _deferredPrompt.prompt();
+    const { outcome } = await _deferredPrompt.userChoice;
+    _deferredPrompt = null;
+    if (outcome === 'accepted') updateInstallUI(true);
+  } else {
+    openInstallGuide();
+  }
+}
+function updateInstallUI(installed) {
+  const hide = installed || isStandalone();
+  $('install-btn').hidden = hide;
+  $('install-card-wrap').hidden = hide || localStorage.getItem(LS.INSTALL_DISMISSED) === '1';
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _deferredPrompt = e; updateInstallUI(); });
+window.addEventListener('appinstalled', () => { updateInstallUI(true); toast('Installed. Find Family Fund on your home screen.'); });
+
+// ── Events ──
+document.addEventListener('click', e => {
+  const pin = e.target.closest('[data-pin]');
+  if (pin) { togglePin(pin.dataset.pin); return; }
+  const pick = e.target.closest('[data-pick]');
+  if (pick) { openAnimalPicker(pick.dataset.pick); return; }
+  const an = e.target.closest('[data-animal]');
+  if (an) { localStorage.setItem(LS.MY_ANIMAL, an.dataset.animal); closeSheet(); renderAll(); toast(`Lovely, you’re ${an.dataset.animal} now.`); return; }
+  const yr = e.target.closest('[data-year]');
+  if (yr) { _year = Number(yr.dataset.year); closeSheet(); renderAll(); toast(`Showing FY ${_year}.`); return; }
+  const open = e.target.closest('[data-open]');
+  if (open) { openMemberDetail(open.dataset.open); return; }
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { showPage(tab.dataset.tab); return; }
+  const go = e.target.closest('[data-goto]');
+  if (go) {
+    showPage(go.dataset.goto);
+    if (go.dataset.focus) setTimeout(() => $('search').focus(), 60);
+    return;
+  }
+  const filt = e.target.closest('[data-filter]');
+  if (filt) { _payFilter = filt.dataset.filter; renderPayments(); return; }
+  const act = e.target.closest('[data-action]');
+  if (!act) return;
+  const a = act.dataset.action;
+  if (a === 'install') install();
+  else if (a === 'close-sheet') closeSheet();
+  else if (a === 'dismiss-install') { localStorage.setItem(LS.INSTALL_DISMISSED, '1'); updateInstallUI(); }
+});
+$('install-btn').addEventListener('click', install);
+$('refresh-btn').addEventListener('click', () => loadData(true));
+$('year-chip').addEventListener('click', openYearPicker);
+$('search').addEventListener('input', e => {
+  _query = e.target.value;
+  $('search-wrap').classList.toggle('has-value', !!_query);
+  renderMembers();
+});
+$('search-clear').addEventListener('click', () => {
+  $('search').value = ''; _query = '';
+  $('search-wrap').classList.remove('has-value');
+  renderMembers(); $('search').focus();
+});
+window.addEventListener('scroll', () => $('appbar').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
+window.addEventListener('online', () => loadData(false));
+window.addEventListener('offline', () => setSync());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && _generatedAt) loadData(false);
+});
+setInterval(() => { if (_generatedAt) setSync(); }, 60000);
+
+// ── Light / dark mode ──
+const MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('theme-ico').innerHTML = t === 'dark' ? SUN : MOON;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t === 'dark' ? '#12111C' : '#F5F6FC');
+}
+$('theme-btn').addEventListener('click', () => {
+  const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(LS.THEME, t); applyTheme(t);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { if (!localStorage.getItem(LS.THEME)) applyTheme(e.matches ? 'dark' : 'light'); });
+applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+// ── Boot ──
+updateInstallUI();
+loadData(false);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker not registered', err)));
+}
 </script>
 </body>
 </html>
