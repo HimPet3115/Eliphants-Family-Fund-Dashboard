@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T22:29:11.095Z",
+  "generatedAt": "2027-01-01T13:25:49.456Z",
   "members": [
     {
       "id": "rec0kyjHF0ueykwRn",
@@ -23,7 +23,7 @@
       "createdTime": "2026-04-28T18:27:52.000Z",
       "fields": {
         "Last_Payment_Date": "2026-12-21",
-        "Days_Since_Last_Payment": 10,
+        "Days_Since_Last_Payment": 11,
         "Member_Name": "Weremba (Big) Masiga",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -39,7 +39,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-08-05",
-        "Days_Since_Last_Payment": 148,
+        "Days_Since_Last_Payment": 149,
         "Member_Name": "William Masiga",
         "Total_Months_Covered": 0.013333333333333334,
         "Total_Paid": 1200,
@@ -106,7 +106,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-09-06",
-        "Days_Since_Last_Payment": 116,
+        "Days_Since_Last_Payment": 117,
         "Member_Name": "Neema Lwande",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -121,14 +121,14 @@
       "id": "recSHJOf5S8ciO5pm",
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
-        "Last_Payment_Date": "2026-04-28",
-        "Days_Since_Last_Payment": 247,
+        "Last_Payment_Date": "2027-01-01",
+        "Days_Since_Last_Payment": 0,
         "Member_Name": "Petra Lwande",
-        "Total_Months_Covered": 0.043333333333333335,
-        "Total_Paid": 3900,
+        "Total_Months_Covered": 0.08333333333333333,
+        "Total_Paid": 7500,
         "Risk_Level": "Low",
-        "Stagnation_Risk": "🔴 Stale",
-        "Completion_Rate": 1.0833333333333335,
+        "Stagnation_Risk": "🟢 Active",
+        "Completion_Rate": 2.083333333333333,
         "Status": "Behind",
         "Risk_Score": 3
       }
@@ -138,7 +138,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-04-20",
-        "Days_Since_Last_Payment": 255,
+        "Days_Since_Last_Payment": 256,
         "Member_Name": "Vanessa Mwenze",
         "Total_Months_Covered": 0.043333333333333335,
         "Total_Paid": 3900,
@@ -154,7 +154,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-12-16",
-        "Days_Since_Last_Payment": 15,
+        "Days_Since_Last_Payment": 16,
         "Member_Name": "Adoyo Masiga",
         "Total_Months_Covered": 0.02,
         "Total_Paid": 1900,
@@ -170,7 +170,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-12-20",
-        "Days_Since_Last_Payment": 11,
+        "Days_Since_Last_Payment": 12,
         "Member_Name": "Weremba (Small) Lwande",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -186,7 +186,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-11-12",
-        "Days_Since_Last_Payment": 49,
+        "Days_Since_Last_Payment": 50,
         "Member_Name": "Louange Masiga",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -202,7 +202,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-09-03",
-        "Days_Since_Last_Payment": 119,
+        "Days_Since_Last_Payment": 120,
         "Member_Name": "Brian Masiga",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -218,7 +218,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-01-14",
-        "Days_Since_Last_Payment": 351,
+        "Days_Since_Last_Payment": 352,
         "Member_Name": "Bulisa (Small) Masiga",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -268,12 +268,12 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-12-01",
-        "Days_Since_Last_Payment": 30,
+        "Days_Since_Last_Payment": 31,
         "Member_Name": "Kenneth Mwenze",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3601,
         "Risk_Level": "Low",
-        "Stagnation_Risk": "🟢 Active",
+        "Stagnation_Risk": "🟠 Aging",
         "Completion_Rate": 1,
         "Status": "Behind",
         "Risk_Score": 3
@@ -284,7 +284,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-06-28",
-        "Days_Since_Last_Payment": 186,
+        "Days_Since_Last_Payment": 187,
         "Member_Name": "Celeste Masiga",
         "Total_Months_Covered": 0.006666666666666667,
         "Total_Paid": 600,
@@ -368,7 +368,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-06-28",
-        "Days_Since_Last_Payment": 186,
+        "Days_Since_Last_Payment": 187,
         "Member_Name": "Obukosia Lwande",
         "Total_Months_Covered": 0.01,
         "Total_Paid": 900,
@@ -384,7 +384,7 @@
       "createdTime": "2026-04-28T18:27:52.000Z",
       "fields": {
         "Last_Payment_Date": "2026-12-12",
-        "Days_Since_Last_Payment": 19,
+        "Days_Since_Last_Payment": 20,
         "Member_Name": "Bulisa (Big) Masiga",
         "Total_Months_Covered": 0.01,
         "Total_Paid": 900,
@@ -400,7 +400,7 @@
       "createdTime": "2026-04-28T18:47:13.000Z",
       "fields": {
         "Last_Payment_Date": "2026-11-14",
-        "Days_Since_Last_Payment": 47,
+        "Days_Since_Last_Payment": 48,
         "Member_Name": "Isaac Masiga",
         "Total_Months_Covered": 0.04,
         "Total_Paid": 3600,
@@ -528,6 +528,22 @@
         "Months_Covered": 12,
         "Payment_Date": "2026-04-28",
         "Reference_Code": "NHE7VHR6VZAJ",
+        "Amount_KES": 3600
+      }
+    },
+    {
+      "id": "rec8OPSkBef87dZGO",
+      "createdTime": "2027-01-01T05:50:16.000Z",
+      "fields": {
+        "Member_Name": "Petra Lwande",
+        "Note": "Multi-monthly contribution",
+        "Members": [
+          "recSHJOf5S8ciO5pm"
+        ],
+        "Last_Payment_Date": "2027-01-01",
+        "Months_Covered": 12,
+        "Payment_Date": "2027-01-01",
+        "Reference_Code": "NHRUCDM8D39M",
         "Amount_KES": 3600
       }
     },
